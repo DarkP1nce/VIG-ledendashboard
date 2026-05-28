@@ -108,27 +108,33 @@ export default async function ComparePage() {
         </p>
       </header>
 
-      <section className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 border-t border-zinc-100 pt-10 sm:grid-cols-3 sm:gap-8">
-        <AnimatedStat
-          value={numPhase3}
-          label="Fase III-studies"
-          sublabel="Totaal bij alle VIG-leden"
-        />
-        <AnimatedStat
-          value={avgMarketCapBillions}
-          prefix="€"
-          suffix=" Mrd."
-          decimals={1}
-          label="Gem. marktwaarde"
-          sublabel="Per bedrijf, in EUR"
-        />
-        <AnimatedStat
-          value={avgRdPct}
-          suffix="%"
-          decimals={1}
-          label="Gem. R&D-intensiteit"
-          sublabel="Percentage van de omzet"
-        />
+      <section className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={numPhase3}
+            label="Fase III-studies"
+            sublabel="Totaal bij alle VIG-leden"
+          />
+        </div>
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={avgMarketCapBillions}
+            prefix="€"
+            suffix=" Mrd."
+            decimals={1}
+            label="Gem. marktwaarde"
+            sublabel="Per bedrijf, in EUR"
+          />
+        </div>
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={avgRdPct}
+            suffix="%"
+            decimals={1}
+            label="Gem. R&D-intensiteit"
+            sublabel="Percentage van de omzet"
+          />
+        </div>
       </section>
 
       <section

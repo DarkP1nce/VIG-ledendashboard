@@ -60,7 +60,7 @@ export function CompanyCard({
   return (
     <Link href={`/company/${company.slug}`} className="group block">
       <Card
-        className="flex h-full flex-col border-zinc-200/70 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_18px_44px_-20px_rgba(11,46,74,0.25)]"
+        className="flex h-full flex-col border-zinc-200/70 bg-white p-6 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_18px_44px_-20px_rgba(11,46,74,0.25)]"
         style={{ borderTopWidth: 3, borderTopColor: company.color }}
       >
         <div className="flex items-start">

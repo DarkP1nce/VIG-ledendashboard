@@ -54,7 +54,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(47,168,214,0.08),transparent),linear-gradient(to_bottom,#fafafa,#ffffff)] font-sans text-vig-navy antialiased dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(31,106,165,0.18),transparent),linear-gradient(to_bottom,#0b0f1a,#020409)] dark:text-zinc-100">
       <CurrencyProvider>
         <header className="sticky top-0 z-40 border-b border-white/10 bg-vig-navy backdrop-blur-xl relative">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
             <Link href="/" className="group flex items-center">
               <img
                 src="/vig-logo.svg"
@@ -64,8 +64,10 @@ export default function RootLayout({
             </Link>
             <div className="flex items-center gap-2">
               <nav className="hidden items-center gap-1 text-sm sm:flex">
+                <NavLink href="/overzicht">Overzicht</NavLink>
                 <NavLink href="/">Bedrijven</NavLink>
                 <NavLink href="/compare">Vergelijken</NavLink>
+                <NavLink href="/nederland">Nederland</NavLink>
                 <NavLink href="/submissions">Marktoegang</NavLink>
               </nav>
               <CurrencySwitcher />
@@ -76,10 +78,10 @@ export default function RootLayout({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 pb-16 pt-0">{children}</main>
+        <main className="mx-auto max-w-7xl px-6 pb-16 pt-0">{children}</main>
 
         <footer className="mt-32 border-t border-zinc-200/60 bg-white/60 dark:border-white/5 dark:bg-zinc-950/40">
-          <div className="mx-auto max-w-6xl px-6 py-10">
+          <div className="mx-auto max-w-7xl px-6 py-10">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-vig-orange" />
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vig-navy dark:text-zinc-100">

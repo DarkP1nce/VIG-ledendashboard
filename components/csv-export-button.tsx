@@ -41,7 +41,7 @@ export function CsvExportButton({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-vig-navy shadow-sm transition-colors hover:border-vig-blue hover:text-vig-blue"
+      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-vig-navy shadow-sm transition duration-[160ms] ease-out hover:border-vig-blue hover:text-vig-blue active:scale-[0.97]"
     >
       <Download className="h-3.5 w-3.5" />
       {label}

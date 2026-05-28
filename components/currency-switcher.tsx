@@ -20,7 +20,7 @@ export function CurrencySwitcher() {
           key={opt.value}
           onClick={() => setDisplayCurrency(opt.value)}
           className={cn(
-            "rounded-md px-2.5 py-1 transition-colors",
+            "rounded-md px-2.5 py-1 transition duration-[160ms] ease-out active:scale-[0.97]",
             displayCurrency === opt.value
               ? "bg-vig-blue-light/40 text-white shadow-sm"
               : "text-white/60 hover:text-white",

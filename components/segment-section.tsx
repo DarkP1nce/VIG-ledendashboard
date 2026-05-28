@@ -34,7 +34,7 @@ function YearDropdown({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-1.5 text-sm font-semibold text-zinc-800 transition-all hover:bg-zinc-200 active:scale-95 active:bg-zinc-300"
+        className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-1.5 text-sm font-semibold text-zinc-800 transition duration-[160ms] ease-out hover:bg-zinc-200 active:scale-[0.97] active:bg-zinc-300"
       >
         {value}
         <ChevronDown

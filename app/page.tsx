@@ -125,24 +125,30 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <section className="mx-auto mt-12 grid max-w-3xl grid-cols-3 gap-4 border-t border-zinc-100 pt-10 sm:gap-8">
-        <AnimatedStat
-          value={companies.length}
-          label="Beursgenoteerde leden"
-          sublabel="In dit dashboard"
-        />
-        <AnimatedStat
-          value={avgRdPct}
-          suffix="%"
-          decimals={1}
-          label="Gemiddelde R&D-intensiteit"
-          sublabel="Percentage van de omzet"
-        />
-        <AnimatedStat
-          value={numCountries}
-          label="Landen vertegenwoordigd"
-          sublabel="VS, Europa en Japan"
-        />
+      <section className="mx-auto mt-12 grid max-w-3xl grid-cols-3 gap-4 sm:gap-6">
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={companies.length}
+            label="Beursgenoteerde leden"
+            sublabel="In dit dashboard"
+          />
+        </div>
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={avgRdPct}
+            suffix="%"
+            decimals={1}
+            label="Gemiddelde R&D-intensiteit"
+            sublabel="Percentage van de omzet"
+          />
+        </div>
+        <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">
+          <AnimatedStat
+            value={numCountries}
+            label="Landen vertegenwoordigd"
+            sublabel="VS, Europa en Japan"
+          />
+        </div>
       </section>
 
       <section className="mt-4 flex items-center justify-center gap-1.5 text-xs text-zinc-400">
