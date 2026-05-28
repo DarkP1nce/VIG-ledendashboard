@@ -1,16 +1,17 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-
+import { AnimatedStat } from "@/components/animated-stat";
+import { CompareIllustration } from "@/components/compare/compare-illustration";
 import { ComparisonView } from "@/components/compare/comparison-view";
+import { HeroPattern } from "@/components/hero-pattern";
 import type { CompanyAnnualPoint } from "@/components/compare/indexed-revenue-chart";
 import { companies } from "@/data/companies";
+import { PIPELINES } from "@/data/pipeline";
 import {
-  ALL_REGIONS,
-  getLatestSegments,
-  type Region,
+  getSegmentsForTicker,
+  type YearlySegments,
 } from "@/data/segments";
 import { getHistoricalPrices5y, getIncomeStatementAnnual, getQuote } from "@/lib/yahoo";
 import type { CompanyQuote, PricePoint } from "@/lib/yahoo";
+import { toUsdEquivalent, TO_USD } from "@/lib/fx";
 
 
 export const revalidate = 43200;
@@ -27,6 +28,8 @@ export default async function ComparePage() {
         endDate: p.endDate,
         revenue: p.revenue,
         netIncome: p.netIncome,
+        grossProfit: p.grossProfit,
+        operatingIncome: p.operatingIncome,
       }));
       const latestAnnual = [...annual]
         .filter((p) => p.revenue !== null)
@@ -59,50 +62,97 @@ export default async function ComparePage() {
     };
   }
 
-  const regionSharesByTicker: Record<
-    string,
-    Partial<Record<Region, number>>
-  > = {};
+  const segmentsByTicker: Record<string, YearlySegments[]> = {};
   for (const c of companies) {
-    const latest = getLatestSegments(c.ticker);
-    const shares: Partial<Record<Region, number>> = {};
-    if (latest) {
-      for (const region of ALL_REGIONS) {
-        const found = latest.geographicSegments.find(
-          (g) => g.region === region,
-        );
-        if (found) shares[region] = found.revenueShare;
-      }
-    }
-    regionSharesByTicker[c.ticker] = shares;
+    segmentsByTicker[c.ticker] = getSegmentsForTicker(c.ticker);
   }
 
-  return (
-    <div>
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-vig-navy"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Terug naar overzicht
-      </Link>
+  const allCandidates = PIPELINES.flatMap((p) => p.candidates);
+  const numPhase3 = allCandidates.filter((c) => c.phase === 3).length;
 
-      <header className="mt-8 max-w-3xl">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-vig-orange" />
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vig-orange">
+  const eurRate = TO_USD["EUR"] ?? 1.05;
+  const capsEur = companies
+    .map((c) => {
+      const cap = quoteByTicker[c.ticker]?.marketCap;
+      return cap != null ? toUsdEquivalent(cap, c.currency) / eurRate : null;
+    })
+    .filter((v): v is number => v !== null);
+  const avgMarketCapBillions = capsEur.length > 0
+    ? capsEur.reduce((a, b) => a + b, 0) / capsEur.length / 1e9
+    : 0;
+
+  const rdPcts = Object.values(rdByTicker)
+    .map((r) => r.pct)
+    .filter((p): p is number => p !== null);
+  const avgRdPct = rdPcts.length > 0
+    ? rdPcts.reduce((a, b) => a + b, 0) / rdPcts.length
+    : 0;
+
+  return (
+    <div className="relative">
+      <HeroPattern />
+
+      <header className="pt-20 max-w-3xl text-center mx-auto">
+        <div className="flex items-center justify-center gap-2">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-vig-orange">
             Vergelijken
           </p>
         </div>
         <h1 className="font-display mt-5 text-5xl font-semibold tracking-tight text-vig-navy sm:text-6xl sm:leading-[1.05]">
           Bedrijven naast elkaar.
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">
           Vergelijk omzetgroei (geïndexeerd, cross-currency) en kerncijfers
           tussen de beursgenoteerde VIG-leden. Klik een bedrijf aan of uit om
           de grafiek aan te passen.
         </p>
       </header>
+
+      <section className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 border-t border-zinc-100 pt-10 sm:grid-cols-3 sm:gap-8">
+        <AnimatedStat
+          value={numPhase3}
+          label="Fase III-studies"
+          sublabel="Totaal bij alle VIG-leden"
+        />
+        <AnimatedStat
+          value={avgMarketCapBillions}
+          prefix="€"
+          suffix=" Mrd."
+          decimals={1}
+          label="Gem. marktwaarde"
+          sublabel="Per bedrijf, in EUR"
+        />
+        <AnimatedStat
+          value={avgRdPct}
+          suffix="%"
+          decimals={1}
+          label="Gem. R&D-intensiteit"
+          sublabel="Percentage van de omzet"
+        />
+      </section>
+
+      <section
+        className="mt-4 flex items-center justify-center gap-1.5 text-xs text-zinc-400"
+        suppressHydrationWarning
+      >
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        Koersen bijgewerkt op{" "}
+        {new Date().toLocaleDateString("nl-NL", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })}{" "}
+        om{" "}
+        {new Date().toLocaleTimeString("nl-NL", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Amsterdam",
+        })}
+      </section>
+
+      <section className="mt-6">
+        <CompareIllustration />
+      </section>
 
       <div className="mt-12">
         <ComparisonView
@@ -110,7 +160,7 @@ export default async function ComparePage() {
           annualByTicker={annualByTicker}
           quoteByTicker={quoteByTicker}
           pricesByTicker={pricesByTicker}
-          regionSharesByTicker={regionSharesByTicker}
+          segmentsByTicker={segmentsByTicker}
           rdByTicker={rdByTicker}
         />
       </div>

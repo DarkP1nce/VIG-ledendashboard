@@ -3,6 +3,8 @@ export interface PipelineCandidate {
   indication: string;
   therapeuticArea: string;
   phase: 1 | 2 | 3 | 4; // 4 = ingediend bij toezichthouder
+  regulator?: "FDA" | "EMA" | "FDA & EMA";
+  expectedDecision?: string;
 }
 
 export interface CompanyPipeline {
@@ -12,7 +14,7 @@ export interface CompanyPipeline {
   source: string;
 }
 
-const PIPELINES: CompanyPipeline[] = [
+export const PIPELINES: CompanyPipeline[] = [
   {
     ticker: "ABBV",
     lastUpdated: "Q4 2024",

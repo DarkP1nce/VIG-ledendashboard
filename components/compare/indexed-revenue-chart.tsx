@@ -17,6 +17,8 @@ export interface CompanyAnnualPoint {
   endDate: string;
   revenue: number | null;
   netIncome?: number | null;
+  grossProfit?: number | null;
+  operatingIncome?: number | null;
 }
 
 export interface CompanyAnnualData {

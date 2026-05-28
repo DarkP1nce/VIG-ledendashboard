@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import { PriceChart } from "@/components/charts/price-chart";
 import { RdChart } from "@/components/charts/rd-chart";
 import { QuoteTile } from "@/components/charts/quote-tile";
-import { SegmentPie } from "@/components/charts/segment-pie";
+import { SegmentSection } from "@/components/segment-section";
 import { CompanyMonogram } from "@/components/company-monogram";
 import { CsvExportButton } from "@/components/csv-export-button";
 import { FinancialsTabs } from "@/components/financials-tabs";
@@ -14,7 +14,7 @@ import { KeyMetricsRow } from "@/components/key-metrics-row";
 import { PipelineOverview } from "@/components/pipeline-overview";
 import { companies, getCompanyBySlug } from "@/data/companies";
 import { getPipeline } from "@/data/pipeline";
-import { getLatestSegments } from "@/data/segments";
+import { getSegmentsForTicker } from "@/data/segments";
 import {
   getHistoricalPrices5y,
   getIncomeStatementAnnual,
@@ -61,7 +61,7 @@ export default async function CompanyDetailPage({ params }: PageProps) {
     getHistoricalPrices5y(company.ticker),
   ]);
 
-  const latest = getLatestSegments(company.ticker);
+  const allSegments = getSegmentsForTicker(company.ticker);
   const pipeline = getPipeline(company.ticker);
 
   const csvRows = [
@@ -87,14 +87,6 @@ export default async function CompanyDetailPage({ params }: PageProps) {
 
   return (
     <div>
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-vig-navy"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Terug naar overzicht
-      </Link>
-
       <header className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-end gap-5">
           <CompanyMonogram company={company} size="xl" />
@@ -169,58 +161,24 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border bg-white p-6 shadow-card">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-            Ziektegebieden
-          </h2>
-          {latest ? (
-            <>
-              <p className="mt-1 text-sm text-zinc-500">
-                Aandeel van omzet, boekjaar {latest.fiscalYear}.
-              </p>
-              <div className="mt-6">
-                <SegmentPie
-                  ariaLabel="Verdeling per ziektegebied"
-                  data={latest.therapeuticAreas.map((t) => ({
-                    name: t.name,
-                    revenueShare: t.revenueShare,
-                  }))}
-                />
-              </div>
-            </>
-          ) : (
-            <p className="mt-4 text-sm text-zinc-500">
-              Geen segmentdata beschikbaar.
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-2xl border bg-white p-6 shadow-card">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-            Geografische omzet
-          </h2>
-          {latest ? (
-            <>
-              <p className="mt-1 text-sm text-zinc-500">
-                Aandeel van omzet, boekjaar {latest.fiscalYear}.
-              </p>
-              <div className="mt-6">
-                <SegmentPie
-                  ariaLabel="Verdeling per regio"
-                  data={latest.geographicSegments.map((g) => ({
-                    name: g.region,
-                    revenueShare: g.revenueShare,
-                  }))}
-                />
-              </div>
-            </>
-          ) : (
-            <p className="mt-4 text-sm text-zinc-500">
-              Geen segmentdata beschikbaar.
-            </p>
-          )}
-        </div>
+      <section className="mt-6">
+        {allSegments.length > 0 ? (
+          <SegmentSection
+            allYears={allSegments}
+            source={allSegments.sort((a, b) => b.fiscalYear - a.fiscalYear)[0]?.source}
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border bg-white p-6 shadow-card">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">Ziektegebieden</h2>
+              <p className="mt-4 text-sm text-zinc-500">Geen segmentdata beschikbaar.</p>
+            </div>
+            <div className="rounded-2xl border bg-white p-6 shadow-card">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">Geografische omzet</h2>
+              <p className="mt-4 text-sm text-zinc-500">Geen segmentdata beschikbaar.</p>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
@@ -256,11 +214,6 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         </section>
       )}
 
-      {latest?.source && (
-        <p className="mt-8 text-xs text-zinc-500">
-          Bron segmentdata: {latest.source}
-        </p>
-      )}
     </div>
   );
 }

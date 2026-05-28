@@ -66,6 +66,7 @@ export default function RootLayout({
               <nav className="hidden items-center gap-1 text-sm sm:flex">
                 <NavLink href="/">Bedrijven</NavLink>
                 <NavLink href="/compare">Vergelijken</NavLink>
+                <NavLink href="/submissions">Marktoegang</NavLink>
               </nav>
               <CurrencySwitcher />
               <CommandPalette companies={companies} />
