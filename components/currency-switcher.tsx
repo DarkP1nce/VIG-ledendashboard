@@ -14,16 +14,16 @@ export function CurrencySwitcher() {
   const { displayCurrency, setDisplayCurrency } = useDisplayCurrency();
 
   return (
-    <div className="flex items-center rounded-lg border border-white/15 bg-white/10 p-0.5 text-xs font-medium">
+    <div className="flex items-center rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800">
       {OPTIONS.map((opt) => (
         <button
           key={opt.value}
           onClick={() => setDisplayCurrency(opt.value)}
           className={cn(
-            "rounded-md px-2.5 py-1 transition duration-[160ms] ease-out active:scale-[0.97]",
+            "rounded-full px-2.5 py-1 transition duration-[160ms] ease-out active:scale-[0.97]",
             displayCurrency === opt.value
-              ? "bg-vig-blue-light/40 text-white shadow-sm"
-              : "text-white/60 hover:text-white",
+              ? "bg-vig-navy text-white shadow-sm dark:bg-white dark:text-vig-navy"
+              : "text-zinc-600 hover:text-vig-navy dark:text-zinc-400 dark:hover:text-white",
           )}
         >
           {opt.label}

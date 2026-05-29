@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { companies } from "@/data/companies";
 import { PIPELINES } from "@/data/pipeline";
 import { getLatestSegments } from "@/data/segments";
 import { getIncomeStatementAnnual } from "@/lib/yahoo";
 import { toUsdEquivalent } from "@/lib/fx";
-import { OverzichtCharts, OverzichtHeroStats, OverzichtKpiStrip } from "./overzicht-charts";
+import { OverzichtBento, OverzichtKpiStrip, OverzichtPipeline } from "./overzicht-charts";
 
 export const revalidate = 43200;
 export const metadata: Metadata = { title: "Overzicht" };
@@ -126,65 +124,41 @@ export default async function OverzichtPage() {
 
   return (
     <div className="pb-20">
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative grid grid-cols-1 gap-12 pt-16 lg:grid-cols-[1.1fr_1fr]">
-        {/* Decorative ring */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-8 -top-8 h-72 w-72 rounded-full border-[48px] border-vig-orange/10"
-        />
-
-        {/* Left: title + subtitle + buttons */}
-        <div className="relative z-10 flex flex-col justify-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy">
-            Overzicht
-          </p>
-          <h1 className="font-display mt-4 text-5xl font-semibold tracking-tight text-vig-orange sm:text-6xl sm:leading-[1.05]">
-            Medicijnen voor morgen, in cijfers
-          </h1>
-          <p className="mt-6 border-l-2 border-vig-orange pl-4 text-base leading-relaxed text-zinc-600">
-            {companies.length} beursgenoteerde farmaceutische bedrijven, gebundeld in één overzicht — omzet, R&amp;D en klinische pijplijn.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-full bg-vig-navy px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vig-blue active:scale-[0.97]"
-            >
-              Bekijk bedrijven <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/compare"
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-vig-navy transition-colors hover:border-zinc-400 hover:bg-zinc-50 active:scale-[0.97]"
-            >
-              Vergelijken <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Right: 2×2 stat grid (client — currency-aware) */}
-        <OverzichtHeroStats
-          totalRevenueUsd={totalRevenueUsd}
-          companiesCount={companies.length}
-          phase3PlusCount={phase3Count + submittedCount}
-          avgRDPct={avgRDPct}
-        />
+      {/* ── Centered heading ─────────────────────────────────────── */}
+      <section className="pb-8 pt-12 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy">
+          VIG Ledendashboard
+        </p>
+        <h1 className="font-display mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight text-vig-orange sm:text-5xl">
+          Medicijnen voor morgen, in cijfers
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-zinc-500">
+          {companies.length} beursgenoteerde farmaceutische bedrijven, gebundeld in één overzicht — omzet, R&amp;D en klinische pijplijn.
+        </p>
       </section>
 
-      {/* ── KPI strip ────────────────────────────────────────── */}
+      {/* ── Bento grid ───────────────────────────────────────────── */}
+      <OverzichtBento
+        trendData={trendData}
+        growthData={growthData}
+        geoDistribution={geoDistribution}
+        totalRevenueUsd={totalRevenueUsd}
+        companiesCount={companies.length}
+        phase3PlusCount={phase3Count + submittedCount}
+        avgRDPct={avgRDPct}
+      />
+
+      {/* ── Pipeline ─────────────────────────────────────────────── */}
+      <OverzichtPipeline
+        pipelineByPhase={pipelineByPhase}
+        totalCandidates={allCandidates.length}
+      />
+
+      {/* ── KPI strip ────────────────────────────────────────────── */}
       <OverzichtKpiStrip
         totalRDUsd={totalRDUsd}
         uniqueTherapeuticAreas={uniqueTherapeuticAreas}
         topArea={topArea}
-      />
-
-      {/* ── Charts ───────────────────────────────────────────── */}
-      <OverzichtCharts
-        trendData={trendData}
-        growthData={growthData}
-        geoDistribution={geoDistribution}
-        pipelineByPhase={pipelineByPhase}
-        totalRDUsd={totalRDUsd}
-        totalCandidates={allCandidates.length}
       />
     </div>
   );

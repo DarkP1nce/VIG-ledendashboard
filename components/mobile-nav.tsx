@@ -20,7 +20,7 @@ export function MobileNav() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-vig-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vig-navy/50 sm:hidden"
+        className="rounded-full p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-vig-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vig-navy/50 sm:hidden dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
         aria-label={open ? "Menu sluiten" : "Menu openen"}
         aria-expanded={open}
       >
@@ -28,7 +28,7 @@ export function MobileNav() {
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-16 z-50 border-b border-zinc-200/60 bg-white/95 shadow-lg backdrop-blur-xl sm:hidden dark:border-white/5 dark:bg-zinc-950/95">
+        <div className="absolute inset-x-4 top-full mt-1 z-50 rounded-2xl border border-zinc-200/60 bg-white/95 shadow-nav backdrop-blur-xl sm:hidden dark:border-white/5 dark:bg-zinc-950/95">
           <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4">
             {[
               { href: "/overzicht",   label: "Overzicht",    match: (p: string) => p.startsWith("/overzicht") },
@@ -43,8 +43,8 @@ export function MobileNav() {
                 className={cn(
                   "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   match(pathname)
-                    ? "bg-zinc-100 text-vig-navy dark:bg-zinc-800 dark:text-white"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-vig-navy dark:text-zinc-400 dark:hover:bg-zinc-800",
+                    ? "bg-vig-orange/10 text-vig-orange font-semibold dark:bg-vig-orange/20 dark:text-vig-orange-soft"
+                    : "text-vig-navy hover:bg-vig-navy/5 hover:text-vig-navy dark:text-zinc-400 dark:hover:bg-zinc-800",
                 )}
               >
                 {label}

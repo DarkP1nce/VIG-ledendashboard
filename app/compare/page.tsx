@@ -1,7 +1,6 @@
 import { AnimatedStat } from "@/components/animated-stat";
 import { CompareIllustration } from "@/components/compare/compare-illustration";
 import { ComparisonView } from "@/components/compare/comparison-view";
-import { HeroPattern } from "@/components/hero-pattern";
 import type { CompanyAnnualPoint } from "@/components/compare/indexed-revenue-chart";
 import { companies } from "@/data/companies";
 import { PIPELINES } from "@/data/pipeline";
@@ -89,8 +88,7 @@ export default async function ComparePage() {
     : 0;
 
   return (
-    <div className="relative">
-      <HeroPattern />
+    <div>
 
       <header className="pt-20 max-w-3xl text-center mx-auto">
         <div className="flex items-center justify-center gap-2">
@@ -124,6 +122,7 @@ export default async function ComparePage() {
             decimals={1}
             label="Gem. marktwaarde"
             sublabel="Per bedrijf, in EUR"
+            valueClassName="font-display text-2xl font-semibold tabular-nums tracking-tight text-vig-navy whitespace-nowrap sm:text-3xl"
           />
         </div>
         <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">

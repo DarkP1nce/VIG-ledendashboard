@@ -10,6 +10,7 @@ interface AnimatedStatProps {
   label: string;
   sublabel?: string;
   duration?: number;
+  valueClassName?: string;
 }
 
 export function AnimatedStat({
@@ -20,6 +21,7 @@ export function AnimatedStat({
   label,
   sublabel,
   duration = 1400,
+  valueClassName,
 }: AnimatedStatProps) {
   const [display, setDisplay] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -43,7 +45,7 @@ export function AnimatedStat({
 
   return (
     <div className="flex flex-col items-center text-center">
-      <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-vig-navy sm:text-4xl">
+      <p className={valueClassName ?? "font-display text-3xl font-semibold tabular-nums tracking-tight text-vig-navy sm:text-4xl"}>
         {prefix}
         {display.toFixed(decimals)}
         {suffix}

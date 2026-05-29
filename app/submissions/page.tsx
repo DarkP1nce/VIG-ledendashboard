@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 
 import { AnimatedStat } from "@/components/animated-stat";
 import { CompanyMonogram } from "@/components/company-monogram";
-import { HeroPattern } from "@/components/hero-pattern";
 import { SubmissionsIllustration } from "@/components/submissions/submissions-illustration";
 import { companies } from "@/data/companies";
 import { PIPELINES } from "@/data/pipeline";
@@ -101,8 +100,7 @@ export default function SubmissionsPage() {
   const bothCount = allSubmissions.filter((s) => s.regulator === "FDA & EMA").length;
 
   return (
-    <div className="relative">
-      <HeroPattern />
+    <div>
 
       <header className="pt-20 max-w-3xl text-center mx-auto">
         <div className="flex items-center justify-center gap-2">

@@ -250,12 +250,12 @@ export function HomeGrid({
                 })
               }
               className={cn(
-                "flex flex-1 flex-col rounded-xl border px-4 py-3 text-left transition-colors sm:flex-none",
+                "flex flex-1 flex-col rounded-2xl border px-5 py-4 text-left shadow-card transition-all duration-200 sm:flex-none",
                 isActive
-                  ? "border-vig-orange bg-vig-orange/5 shadow-sm"
+                  ? "border-vig-orange/40 bg-vig-orange/5 shadow-[0_2px_12px_rgba(255,111,50,0.12)]"
                   : isDefault
-                    ? "border-zinc-200 bg-white hover:border-zinc-300 hover:shadow-md"
-                    : "border-zinc-100 bg-zinc-50 opacity-50 hover:opacity-75",
+                    ? "border-zinc-200/70 bg-white hover:border-zinc-300 hover:shadow-card-hover"
+                    : "border-zinc-100 bg-zinc-50/60 opacity-50 hover:opacity-70",
               )}
             >
               <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
@@ -280,7 +280,7 @@ export function HomeGrid({
         />
       </div>
 
-      <motion.div layout className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <motion.div layout className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <AnimatePresence mode="popLayout">
           {items.map(({ company, explicitShare, taShare }) => (
             <motion.div
@@ -293,6 +293,7 @@ export function HomeGrid({
             >
               <CompanyCard
                 company={company}
+                therapeuticAreas={therapeuticAreasByTicker[company.ticker] ?? []}
                 regionShare={
                   filters.region !== "all" &&
                   explicitShare !== null &&
