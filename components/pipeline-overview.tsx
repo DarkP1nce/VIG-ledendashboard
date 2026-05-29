@@ -1,17 +1,5 @@
 import { getPipeline } from "@/data/pipeline";
-
-const TA_COLORS: Record<string, { bg: string; text: string }> = {
-  "Oncologie":           { bg: "bg-sky-100",     text: "text-sky-700" },
-  "Diabetes & Obesitas": { bg: "bg-orange-100",  text: "text-orange-700" },
-  "Cardiovasculair":     { bg: "bg-red-100",     text: "text-red-700" },
-  "Neurologie":          { bg: "bg-indigo-100",  text: "text-indigo-700" },
-  "Immunologie":         { bg: "bg-purple-100",  text: "text-purple-700" },
-  "Zeldzame Ziekten":    { bg: "bg-amber-100",   text: "text-amber-700" },
-  "Infectieziekten":     { bg: "bg-emerald-100", text: "text-emerald-700" },
-  "Hematologie":         { bg: "bg-rose-100",    text: "text-rose-700" },
-  "Vaccins":             { bg: "bg-teal-100",    text: "text-teal-700" },
-  "Vrouwengezondheid":   { bg: "bg-pink-100",    text: "text-pink-700" },
-};
+import { VIG_TA_CHIPS } from "@/lib/vig-colors";
 
 const PHASE_META = [
   { phase: 3, label: "Fase III",   color: "text-vig-navy",   dot: "bg-vig-navy" },
@@ -108,7 +96,7 @@ export function PipelineOverview({ ticker, color }: PipelineOverviewProps) {
               {/* Candidate rows */}
               <div className="overflow-hidden rounded-xl border border-zinc-100 bg-white">
                 {group.map((c, i) => {
-                  const taColor = TA_COLORS[c.therapeuticArea] ?? {
+                  const taColor = VIG_TA_CHIPS[c.therapeuticArea] ?? {
                     bg: "bg-zinc-100",
                     text: "text-zinc-600",
                   };

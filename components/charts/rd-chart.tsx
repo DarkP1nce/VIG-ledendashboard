@@ -16,7 +16,7 @@ import type { IncomeStatementPeriod } from "@/lib/yahoo";
 import { formatPeriodLabel } from "@/lib/format";
 import { useFmtAmount } from "@/lib/use-fmt-amount";
 
-const RD_COLOR = "#7C3AED";
+const RD_COLOR = "#7A1D4A";
 
 interface RdChartProps {
   annual: IncomeStatementPeriod[];

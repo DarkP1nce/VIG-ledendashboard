@@ -14,14 +14,17 @@ interface SegmentPieProps {
 }
 
 const COLORS = [
-  "#0A84FF",
-  "#30D158",
-  "#FF9F0A",
-  "#BF5AF2",
-  "#FF453A",
-  "#5E5CE6",
-  "#64D2FF",
-  "#FFD60A",
+  "#C5BA7A",
+  "#003087",
+  "#9BC2D2",
+  "#E8683C",
+  "#E8A0B8",
+  "#7A1D4A",
+  "#1B5D4C",
+  "#A63060",
+  "#4A8EA8",
+  "#C8A87A",
+  "#BEBEBE",
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

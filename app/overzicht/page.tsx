@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import { companies } from "@/data/companies";
 import { PIPELINES } from "@/data/pipeline";
-import { getLatestSegments } from "@/data/segments";
+import { getLatestSegments, normalizeTherapeuticArea } from "@/data/segments";
 import { getIncomeStatementAnnual } from "@/lib/yahoo";
 import { toUsdEquivalent } from "@/lib/fx";
-import { OverzichtBento, OverzichtKpiStrip, OverzichtPipeline } from "./overzicht-charts";
+import { VIG_TA_HEX, VIG_GEO_HEX, VIG_PHASE_HEX } from "@/lib/vig-colors";
+import { OverzichtBento, OverzichtKpiStrip, OverzichtPipeline, SectorTaDonut } from "./overzicht-charts";
 
 export const revalidate = 43200;
 export const metadata: Metadata = { title: "Overzicht" };
 
-const GEO_COLORS: Record<string, string> = {
-  "North America":              "#38bdf8",
-  "Europe":                     "#818cf8",
-  "Japan":                      "#fb923c",
-  "Asia-Pacific (excl. Japan)": "#2dd4bf",
-  "Latin America":              "#a78bfa",
-  "Rest of World":              "#94a3b8",
-};
 const GEO_LABELS: Record<string, string> = {
   "North America":              "Noord-Amerika",
   "Europe":                     "Europa",
@@ -109,17 +102,41 @@ export default async function OverzichtPage() {
     .map(([region, usd]) => ({
       label: GEO_LABELS[region] ?? region,
       pct: totalGeoUsd > 0 ? (usd / totalGeoUsd) * 100 : 0,
-      color: GEO_COLORS[region] ?? "#94a3b8",
+      color: VIG_GEO_HEX[region] ?? "#BEBEBE",
     }))
     .filter((d) => d.pct > 0.5)
     .sort((a, b) => b.pct - a.pct);
 
+  // Therapeutic area distribution (revenue-weighted)
+  const taUsd: Record<string, number> = {};
+  let totalTaUsd = 0;
+  for (const c of companies) {
+    const seg = getLatestSegments(c.ticker);
+    const rev = results.find((r) => r.shortName === c.shortName)?.revenueUsd;
+    if (!seg || rev == null) continue;
+    for (const ta of seg.therapeuticAreas) {
+      const normalized = normalizeTherapeuticArea(ta.name);
+      const usd = (rev * ta.revenueShare) / 100;
+      taUsd[normalized] = (taUsd[normalized] ?? 0) + usd;
+      totalTaUsd += usd;
+    }
+  }
+  const taDistribution = Object.entries(taUsd)
+    .map(([name, usd]) => ({
+      label: name,
+      pct: totalTaUsd > 0 ? (usd / totalTaUsd) * 100 : 0,
+      usd,
+      color: VIG_TA_HEX[name] ?? "#BEBEBE",
+    }))
+    .filter((d) => d.pct > 0.3)
+    .sort((a, b) => b.pct - a.pct);
+
   // Pipeline by phase (sector total)
   const pipelineByPhase = [
-    { label: "Fase I",    count: allCandidates.filter((c) => c.phase === 1).length, color: "#38bdf8" },
-    { label: "Fase II",   count: allCandidates.filter((c) => c.phase === 2).length, color: "#a78bfa" },
-    { label: "Fase III",  count: phase3Count,    color: "#fbbf24" },
-    { label: "Ingediend", count: submittedCount, color: "#4ade80" },
+    { label: "Fase I",    count: allCandidates.filter((c) => c.phase === 1).length, color: VIG_PHASE_HEX[1] },
+    { label: "Fase II",   count: allCandidates.filter((c) => c.phase === 2).length, color: VIG_PHASE_HEX[2] },
+    { label: "Fase III",  count: phase3Count,    color: VIG_PHASE_HEX[3] },
+    { label: "Ingediend", count: submittedCount, color: VIG_PHASE_HEX[4] },
   ];
 
   return (
@@ -147,6 +164,9 @@ export default async function OverzichtPage() {
         phase3PlusCount={phase3Count + submittedCount}
         avgRDPct={avgRDPct}
       />
+
+      {/* ── TA donut ─────────────────────────────────────────────── */}
+      <SectorTaDonut taDistribution={taDistribution} />
 
       {/* ── Pipeline ─────────────────────────────────────────────── */}
       <OverzichtPipeline

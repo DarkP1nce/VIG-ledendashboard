@@ -9,20 +9,9 @@ import { SubmissionsIllustration } from "@/components/submissions/submissions-il
 import { companies } from "@/data/companies";
 import { PIPELINES } from "@/data/pipeline";
 import { cn } from "@/lib/utils";
+import { VIG_TA_CHIPS } from "@/lib/vig-colors";
 
 type RegulatorFilter = "all" | "FDA" | "EMA";
-
-const TA_COLORS: Record<string, { bg: string; text: string }> = {
-  "Oncologie":          { bg: "bg-sky-100",     text: "text-sky-700" },
-  "Immunologie":        { bg: "bg-violet-100",  text: "text-violet-700" },
-  "Neurologie":         { bg: "bg-amber-100",   text: "text-amber-700" },
-  "Hematologie":        { bg: "bg-rose-100",    text: "text-rose-700" },
-  "Zeldzame Ziekten":   { bg: "bg-teal-100",    text: "text-teal-700" },
-  "Infectieziekten":    { bg: "bg-green-100",   text: "text-green-700" },
-  "Cardiologie":        { bg: "bg-red-100",     text: "text-red-700" },
-  "Diabetes & Obesitas":{ bg: "bg-orange-100",  text: "text-orange-700" },
-  "Oogziekten":         { bg: "bg-cyan-100",    text: "text-cyan-700" },
-};
 
 function RegulatorBadge({ regulator }: { regulator: "FDA" | "EMA" | "FDA & EMA" | undefined }) {
   if (!regulator) return null;
@@ -180,7 +169,7 @@ export default function SubmissionsPage() {
               Alle
             </button>
             {allTAs.map((ta) => {
-              const color = TA_COLORS[ta] ?? { bg: "bg-zinc-100", text: "text-zinc-600" };
+              const color = VIG_TA_CHIPS[ta] ?? { bg: "bg-zinc-100", text: "text-zinc-600" };
               return (
                 <button
                   key={ta}
@@ -233,7 +222,7 @@ export default function SubmissionsPage() {
             <tbody>
               {filtered.map((s, i) => {
                 const company = companyByTicker[s.ticker];
-                const taColor = TA_COLORS[s.therapeuticArea] ?? { bg: "bg-zinc-100", text: "text-zinc-600" };
+                const taColor = VIG_TA_CHIPS[s.therapeuticArea] ?? { bg: "bg-zinc-100", text: "text-zinc-600" };
                 return (
                   <tr
                     key={i}

@@ -32,8 +32,8 @@ interface FinancialsChartProps {
   currency: string;
 }
 
-const REVENUE_COLOR = "#F28C28";
-const NET_INCOME_COLOR = "#1F6AA5";
+const REVENUE_COLOR = "#003087";
+const NET_INCOME_COLOR = "#1B5D4C";
 
 export function FinancialsChart({
   annual,

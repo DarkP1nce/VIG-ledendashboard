@@ -33,6 +33,7 @@ import {
   formatPercentChange,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { VIG_TA_HEX, VIG_GEO_HEX } from "@/lib/vig-colors";
 import { RegioTrendChart, type RegioTrendRow } from "@/components/compare/regio-trend-chart";
 import { RegioWorldMap } from "@/components/compare/regio-world-map";
 
@@ -599,30 +600,19 @@ function KerncijfersTable({
 }
 
 const PIPELINE_PHASES = [
-  { phase: 1, label: "Fase I",    bg: "bg-sky-100",     text: "text-sky-700",     bar: "bg-sky-400" },
-  { phase: 2, label: "Fase II",   bg: "bg-violet-100",  text: "text-violet-700",  bar: "bg-violet-400" },
-  { phase: 3, label: "Fase III",  bg: "bg-amber-100",   text: "text-amber-700",   bar: "bg-amber-400" },
-  { phase: 4, label: "Ingediend", bg: "bg-emerald-100", text: "text-emerald-700", bar: "bg-emerald-500" },
+  { phase: 1, label: "Fase I",    bg: "bg-sky-50",    text: "text-sky-800",   bar: "bg-sky-400"   },
+  { phase: 2, label: "Fase II",   bg: "bg-yellow-50", text: "text-yellow-800",bar: "bg-yellow-500" },
+  { phase: 3, label: "Fase III",  bg: "bg-blue-50",   text: "text-blue-900",  bar: "bg-blue-800"  },
+  { phase: 4, label: "Ingediend", bg: "bg-green-50",  text: "text-green-800", bar: "bg-green-700" },
 ] as const;
 
-// Hex equivalents — used for inline-style stacked bars (Tailwind can't generate dynamic bg-* at runtime)
-const TA_HEX: Record<string, string> = {
-  "Oncologie":           "#38bdf8",
-  "Immunologie":         "#a78bfa",
-  "Neurologie":          "#fbbf24",
-  "Zeldzame Ziekten":    "#2dd4bf",
-  "Diabetes & Obesitas": "#fb923c",
-  "Cardiovasculair":     "#f87171",
-  "Infectieziekten":     "#4ade80",
-};
-
 const GEO_REGIONS: { key: Region; label: string; color: string }[] = [
-  { key: "North America",              label: "Noord-Amerika",      color: "#38bdf8" },
-  { key: "Europe",                     label: "Europa",             color: "#818cf8" },
-  { key: "Japan",                      label: "Japan",              color: "#fb923c" },
-  { key: "Asia-Pacific (excl. Japan)", label: "Azië-Pacific",       color: "#2dd4bf" },
-  { key: "Latin America",              label: "Latijns-Amerika",    color: "#a78bfa" },
-  { key: "Rest of World",              label: "Rest van de wereld", color: "#94a3b8" },
+  { key: "North America",              label: "Noord-Amerika",      color: VIG_GEO_HEX["North America"] },
+  { key: "Europe",                     label: "Europa",             color: VIG_GEO_HEX["Europe"] },
+  { key: "Japan",                      label: "Japan",              color: VIG_GEO_HEX["Japan"] },
+  { key: "Asia-Pacific (excl. Japan)", label: "Azië-Pacific",       color: VIG_GEO_HEX["Asia-Pacific (excl. Japan)"] },
+  { key: "Latin America",              label: "Latijns-Amerika",    color: VIG_GEO_HEX["Latin America"] },
+  { key: "Rest of World",              label: "Rest van de wereld", color: VIG_GEO_HEX["Rest of World"] },
 ];
 
 const PIPELINE_TAS_ORDER = [
@@ -635,6 +625,7 @@ const PIPELINE_TAS_ORDER = [
   "Infectieziekten",
   "Vaccins",
   "Vrouwengezondheid",
+  "Botgezondheid",
 ];
 
 const PHASE_LABELS: Record<number, string> = {
@@ -1066,7 +1057,7 @@ function HerkomstView({
                               <div
                                 key={ta}
                                 title={ta}
-                                style={{ width: `${(taCount / count) * 100}%`, backgroundColor: TA_HEX[ta] ?? "#94a3b8" }}
+                                style={{ width: `${(taCount / count) * 100}%`, backgroundColor: VIG_TA_HEX[ta] ?? "#BEBEBE" }}
                               />
                             ))}
                           </div>

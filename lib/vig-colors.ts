@@ -1,0 +1,78 @@
+/**
+ * VIG Brand Color Palette
+ * Derived from the official VIG infographic style guide.
+ * These hex values are the single source of truth for all charts and diagrams.
+ *
+ * Core palette (from official VIG publications):
+ *   Oncologie        #C5BA7A  sandy khaki
+ *   Immunologie      #003087  dark navy
+ *   Neurologie       #9BC2D2  powder blue
+ *   Cardiovasculair  #E8683C  orange-coral
+ *   Diabetes         #E8A0B8  rose pink
+ *   Infectieziekten  #7A1D4A  dark burgundy
+ *   Vaccins          #F2DEC8  warm cream
+ *   Oogheelkunde     #1B5D4C  forest green
+ *   Overig           #BEBEBE  gray
+ */
+
+// ── Chart hex colors (used in Recharts Cell / stroke / fill) ─────────────────
+
+export const VIG_TA_HEX: Record<string, string> = {
+  "Oncologie":           "#C5BA7A",
+  "Immunologie":         "#003087",
+  "Neurologie":          "#9BC2D2",
+  "Cardiovasculair":     "#E8683C",
+  "Diabetes & Obesitas": "#E8A0B8",
+  "Infectieziekten":     "#7A1D4A",
+  "Vaccins":             "#C8A87A",  // cream lightened for chart legibility
+  "Oogheelkunde":        "#1B5D4C",
+  "Hematologie":         "#A63060",
+  "Zeldzame Ziekten":    "#4A8EA8",
+  "Vrouwengezondheid":   "#D4809A",
+  "Botgezondheid":       "#A89268",
+  "Gastro-enterologie":  "#5A9470",
+  "Dermatologie":        "#C8785A",
+  "Biosimilars":         "#6A8EA8",
+  "Overig":              "#BEBEBE",
+};
+
+// ── Geographic region hex colors ─────────────────────────────────────────────
+
+export const VIG_GEO_HEX: Record<string, string> = {
+  "North America":              "#003087",
+  "Europe":                     "#9BC2D2",
+  "Japan":                      "#E8683C",
+  "Asia-Pacific (excl. Japan)": "#C5BA7A",
+  "Latin America":              "#E8A0B8",
+  "Rest of World":              "#BEBEBE",
+};
+
+// ── Pipeline phase hex colors (progression: light → dark) ────────────────────
+
+export const VIG_PHASE_HEX: Record<number, string> = {
+  1: "#9BC2D2",  // Fase I  — powder blue
+  2: "#C5BA7A",  // Fase II — khaki
+  3: "#003087",  // Fase III — dark navy
+  4: "#1B5D4C",  // Ingediend — forest green
+};
+
+// ── Tailwind chip classes for TA badges (approximations of VIG palette) ───────
+
+export const VIG_TA_CHIPS: Record<string, { bg: string; text: string }> = {
+  "Oncologie":           { bg: "bg-yellow-100",  text: "text-yellow-800"  },
+  "Immunologie":         { bg: "bg-blue-100",    text: "text-blue-900"    },
+  "Neurologie":          { bg: "bg-sky-100",     text: "text-sky-800"     },
+  "Cardiovasculair":     { bg: "bg-orange-100",  text: "text-orange-800"  },
+  "Diabetes & Obesitas": { bg: "bg-pink-100",    text: "text-pink-800"    },
+  "Infectieziekten":     { bg: "bg-rose-100",    text: "text-rose-900"    },
+  "Vaccins":             { bg: "bg-amber-50",    text: "text-amber-800"   },
+  "Oogheelkunde":        { bg: "bg-teal-100",    text: "text-teal-900"    },
+  "Hematologie":         { bg: "bg-purple-100",  text: "text-purple-900"  },
+  "Zeldzame Ziekten":    { bg: "bg-cyan-100",    text: "text-cyan-900"    },
+  "Vrouwengezondheid":   { bg: "bg-pink-100",    text: "text-pink-700"    },
+  "Botgezondheid":       { bg: "bg-stone-100",   text: "text-stone-700"   },
+  "Gastro-enterologie":  { bg: "bg-emerald-100", text: "text-emerald-800" },
+  "Dermatologie":        { bg: "bg-amber-100",   text: "text-amber-800"   },
+  "Biosimilars":         { bg: "bg-slate-100",   text: "text-slate-700"   },
+  "Overig":              { bg: "bg-zinc-100",    text: "text-zinc-600"    },
+};
