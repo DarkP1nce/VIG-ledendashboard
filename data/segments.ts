@@ -91,6 +91,15 @@ const THERAPEUTIC_AREA_MAP: Record<string, string> = {
   "Animal Health": "Overig",
   "Women's Health": "Overig",
   "MedTech & Other": "Overig",
+  "Bone (Evenity)": "Overig",
+  "Bone Health": "Overig",
+  "Diagnostics": "Overig",
+  "Primary Care": "Overig",
+  "Specialty Care": "Overig",
+  "Specialty Medicines": "Overig",
+  "Transplant": "Immunologie",
+  "Urology": "Overig",
+  "Rare Disease (SMA)": "Zeldzame Ziekten",
 };
 
 export function normalizeTherapeuticArea(name: string): string {

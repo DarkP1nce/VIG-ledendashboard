@@ -605,16 +605,6 @@ const PIPELINE_PHASES = [
   { phase: 4, label: "Ingediend", bg: "bg-emerald-100", text: "text-emerald-700", bar: "bg-emerald-500" },
 ] as const;
 
-const PIPELINE_TA_COLORS: Record<string, { bg: string; text: string }> = {
-  "Oncologie":           { bg: "bg-sky-100",     text: "text-sky-700" },
-  "Immunologie":         { bg: "bg-violet-100",  text: "text-violet-700" },
-  "Neurologie":          { bg: "bg-amber-100",   text: "text-amber-700" },
-  "Zeldzame Ziekten":    { bg: "bg-teal-100",    text: "text-teal-700" },
-  "Diabetes & Obesitas": { bg: "bg-orange-100",  text: "text-orange-700" },
-  "Cardiovasculair":     { bg: "bg-red-100",     text: "text-red-700" },
-  "Infectieziekten":     { bg: "bg-green-100",   text: "text-green-700" },
-};
-
 // Hex equivalents — used for inline-style stacked bars (Tailwind can't generate dynamic bg-* at runtime)
 const TA_HEX: Record<string, string> = {
   "Oncologie":           "#38bdf8",

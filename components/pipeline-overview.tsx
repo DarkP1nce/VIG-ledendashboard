@@ -1,4 +1,4 @@
-import { getPipeline, type PipelineCandidate } from "@/data/pipeline";
+import { getPipeline } from "@/data/pipeline";
 
 const TA_COLORS: Record<string, { bg: string; text: string }> = {
   "Oncologie":           { bg: "bg-sky-100",     text: "text-sky-700" },
