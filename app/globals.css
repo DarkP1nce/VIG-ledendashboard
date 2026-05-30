@@ -66,6 +66,39 @@
   }
 }
 
+@layer utilities {
+  .card-glass {
+    position: relative;
+    will-change: transform;
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255,255,255,0.5) inset;
+  }
+  .card-glass:hover {
+    box-shadow: 0 24px 60px -10px var(--card-glow, rgba(0, 13, 46, 0.28)), 0 0 0 1px rgba(255,255,255,0.6) inset;
+  }
+  .card-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      180px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.22),
+      transparent 70%
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    z-index: 0;
+  }
+  .card-glass:hover::after {
+    opacity: 1;
+  }
+  .card-glass > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

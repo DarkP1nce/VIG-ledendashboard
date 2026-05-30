@@ -7,7 +7,7 @@ import { CommandPalette } from "@/components/command-palette";
 import { CurrencySwitcher } from "@/components/currency-switcher";
 import { ParallaxBg } from "@/components/parallax-bg";
 import { MobileNav } from "@/components/mobile-nav";
-import { NavLink } from "@/components/nav-link";
+import { NavMenuBar } from "@/components/nav-menu-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { companies } from "@/data/companies";
 import { CurrencyProvider } from "@/lib/currency-context";
@@ -56,20 +56,16 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#fcf9f8] font-sans text-vig-navy antialiased dark:bg-[#020409] dark:text-zinc-100">
       <CurrencyProvider>
         <ParallaxBg />
-        <header className="sticky top-0 z-40 px-4 pt-3 pb-3 bg-[#fcf9f8] dark:bg-[#020409]">
+        <header className="sticky top-0 z-40 px-4 pt-3 pb-4 backdrop-blur-sm">
           <div className="mx-auto max-w-7xl">
-            <div className="relative flex items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2 shadow-nav dark:bg-zinc-900">
+            <div className="relative flex items-center justify-between gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-zinc-900/95 dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.04)] dark:ring-white/[0.05]">
               {/* Logo */}
-              <Link href="/" className="flex shrink-0 items-center">
+              <Link href="/overzicht" className="flex shrink-0 items-center">
                 <img src="/vig-logo.svg" alt="Vereniging Innovatieve Geneesmiddelen" className="h-12 w-auto" />
               </Link>
               {/* Desktop nav */}
-              <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 text-sm sm:flex">
-                <NavLink href="/overzicht" icon="overzicht">Overzicht</NavLink>
-                <NavLink href="/" icon="bedrijven">Bedrijven</NavLink>
-                <NavLink href="/compare" icon="vergelijken">Vergelijken</NavLink>
-                <NavLink href="/nederland" icon="nederland">Nederland</NavLink>
-                <NavLink href="/submissions" icon="marktoegang">Marktoegang</NavLink>
+              <nav className="absolute left-1/2 hidden -translate-x-1/2 sm:block">
+                <NavMenuBar />
               </nav>
               {/* Controls */}
               <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -119,7 +115,8 @@ export default function RootLayout({
                     { href: "/",          label: "Bedrijven" },
                     { href: "/compare",   label: "Vergelijken" },
                     { href: "/nederland", label: "Nederland" },
-                    { href: "/submissions", label: "Marktoegang" },
+                    { href: "/submissions",  label: "Marktoegang" },
+                    { href: "/databronnen", label: "Databronnen" },
                   ].map(({ href, label }) => (
                     <li key={href}>
                       <Link

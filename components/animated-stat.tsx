@@ -45,14 +45,14 @@ export function AnimatedStat({
 
   return (
     <div className="flex flex-col items-center text-center">
-      <p className={valueClassName ?? "font-display text-3xl font-semibold tabular-nums tracking-tight text-vig-navy sm:text-4xl"}>
+      <p className={valueClassName ?? "font-display text-3xl font-semibold tabular-nums tracking-tight text-vig-navy dark:text-zinc-50 sm:text-4xl"}>
         {prefix}
         {display.toFixed(decimals)}
         {suffix}
       </p>
-      <p className="mt-1 text-sm font-medium text-zinc-700">{label}</p>
+      <p className="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</p>
       {sublabel && (
-        <p className="mt-0.5 text-xs text-zinc-400">{sublabel}</p>
+        <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{sublabel}</p>
       )}
     </div>
   );

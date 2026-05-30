@@ -122,26 +122,26 @@ export default async function HomePage() {
   return (
     <div>
       <section className="pb-6 pt-10 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy dark:text-zinc-400">
           Vereniging Innovatieve Geneesmiddelen
         </p>
         <h1 className="font-display mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight text-vig-orange sm:text-5xl">
           Beursgenoteerde leden
         </h1>
-        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-zinc-500">
+        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400">
           Koers, omzet, R&amp;D en pijplijn van {companies.length} farmaceutische bedrijven, rechtstreeks uit de markt.
         </p>
       </section>
 
       <section className="mx-auto grid max-w-3xl grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm dark:border-white/5 dark:bg-white/[0.03]">
           <AnimatedStat
             value={companies.length}
             label="Beursgenoteerde leden"
             sublabel="In dit dashboard"
           />
         </div>
-        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm dark:border-white/5 dark:bg-white/[0.03]">
           <AnimatedStat
             value={avgRdPct}
             suffix="%"
@@ -150,7 +150,7 @@ export default async function HomePage() {
             sublabel="Percentage van de omzet"
           />
         </div>
-        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-zinc-200/30 bg-white/10 px-5 py-5 backdrop-blur-sm dark:border-white/5 dark:bg-white/[0.03]">
           <AnimatedStat
             value={numCountries}
             label="Landen vertegenwoordigd"

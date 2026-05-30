@@ -13,6 +13,7 @@ export interface Company {
   color: string;
   logoUrl?: string;
   tradingViewSymbol?: string;
+  irUrl?: string;
 }
 
 export const companies: Company[] = [
@@ -29,6 +30,7 @@ export const companies: Company[] = [
     color: "#BD3D3A",
     tradingViewSymbol: "NYSE:ABBV",
     logoUrl: "https://www.google.com/s2/favicons?domain=abbvie.com&sz=128",
+    irUrl: "https://investors.abbvie.com/annual-report-proxy",
   },
   {
     slug: "amgen",
@@ -43,6 +45,7 @@ export const companies: Company[] = [
     color: "#D97B47",
     tradingViewSymbol: "NASDAQ:AMGN",
     logoUrl: "https://www.google.com/s2/favicons?domain=amgen.com&sz=128",
+    irUrl: "https://investors.amgen.com/financials/annual-reports/",
   },
   {
     slug: "astellas",
@@ -57,6 +60,7 @@ export const companies: Company[] = [
     color: "#7D6E5B",
     tradingViewSymbol: "TSE:4503",
     logoUrl: "https://www.google.com/s2/favicons?domain=astellas.com&sz=128",
+    irUrl: "https://www.astellas.com/en/investors/financial-results-library",
   },
   {
     slug: "astrazeneca",
@@ -71,6 +75,7 @@ export const companies: Company[] = [
     color: "#C5476B",
     tradingViewSymbol: "LSE:AZN",
     logoUrl: "https://www.google.com/s2/favicons?domain=astrazeneca.com&sz=128",
+    irUrl: "https://www.astrazeneca.com/investor-relations/annual-reports.html",
   },
   {
     slug: "bayer",
@@ -85,6 +90,7 @@ export const companies: Company[] = [
     color: "#4A9D6E",
     tradingViewSymbol: "XETR:BAYN",
     logoUrl: "https://www.google.com/s2/favicons?domain=bayer.com&sz=128",
+    irUrl: "https://www.bayer.com/en/investors/integrated-annual-reports",
   },
   {
     slug: "biogen",
@@ -113,6 +119,7 @@ export const companies: Company[] = [
     color: "#7A4977",
     tradingViewSymbol: "NYSE:BMY",
     logoUrl: "https://www.google.com/s2/favicons?domain=bms.com&sz=128",
+    irUrl: "https://www.bms.com/investors/financial-reporting/annual-reports.html",
   },
   {
     slug: "daiichi-sankyo",
@@ -337,6 +344,7 @@ export const companies: Company[] = [
     color: "#D4614E",
     tradingViewSymbol: "BME:ALM",
     logoUrl: "https://www.google.com/s2/favicons?domain=almirall.com&sz=128",
+    irUrl: "https://www.almirall.com/investors/reports/annual",
   },
   {
     slug: "incyte",
@@ -379,6 +387,20 @@ export const companies: Company[] = [
     color: "#3B6FA8",
     tradingViewSymbol: "STO:SOBI",
     logoUrl: "https://www.google.com/s2/favicons?domain=sobi.com&sz=128",
+  },
+  {
+    slug: "merck-kgaa",
+    ticker: "MRK.DE",
+    shortName: "Merck KGaA",
+    fullName: "Merck KGaA",
+    exchange: "Xetra (DAX)",
+    country: "Germany",
+    currency: "EUR",
+    headquarters: "Darmstadt, Germany",
+    website: "https://www.emdgroup.com",
+    color: "#9B2B96",
+    tradingViewSymbol: "XETR:MRK",
+    logoUrl: "https://www.google.com/s2/favicons?domain=emdgroup.com&sz=128",
   },
   {
     slug: "ucb",

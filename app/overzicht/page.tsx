@@ -70,8 +70,8 @@ export default async function OverzichtPage() {
   }, {});
   const topArea = Object.entries(areaCounts).sort((a, b) => b[1] - a[1])[0] as [string, number] | undefined;
 
-  // Sector revenue trend 2022–2025
-  const trendData = [2022, 2023, 2024, 2025].map((year) => ({
+  // Sector revenue trend 2020–2025
+  const trendData = [2020, 2021, 2022, 2023, 2024, 2025].map((year) => ({
     year: String(year),
     totalUsd: results.reduce((s, r) => s + (r.byYear[year] ?? 0), 0),
   })).filter((d) => d.totalUsd > 0);
@@ -107,7 +107,7 @@ export default async function OverzichtPage() {
     .filter((d) => d.pct > 0.5)
     .sort((a, b) => b.pct - a.pct);
 
-  // Therapeutic area distribution (revenue-weighted)
+  // Therapeutic area distribution (revenue-weighted, non-pharma divisions excluded)
   const taUsd: Record<string, number> = {};
   let totalTaUsd = 0;
   for (const c of companies) {
@@ -116,6 +116,7 @@ export default async function OverzichtPage() {
     if (!seg || rev == null) continue;
     for (const ta of seg.therapeuticAreas) {
       const normalized = normalizeTherapeuticArea(ta.name);
+      if (normalized === "Niet-farmaceutisch") continue;
       const usd = (rev * ta.revenueShare) / 100;
       taUsd[normalized] = (taUsd[normalized] ?? 0) + usd;
       totalTaUsd += usd;

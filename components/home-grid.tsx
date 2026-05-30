@@ -282,14 +282,19 @@ export function HomeGrid({
 
       <motion.div layout className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <AnimatePresence mode="popLayout">
-          {items.map(({ company, explicitShare, taShare }) => (
+          {items.map(({ company, explicitShare, taShare }, index) => (
             <motion.div
               key={company.ticker}
               layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+              transition={{
+                type: "spring",
+                stiffness: 320,
+                damping: 30,
+                delay: index * 0.03,
+              }}
             >
               <CompanyCard
                 company={company}

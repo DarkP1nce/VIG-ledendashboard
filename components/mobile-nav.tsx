@@ -35,7 +35,8 @@ export function MobileNav() {
               { href: "/",            label: "Bedrijven",    match: (p: string) => p === "/" || p.startsWith("/company") },
               { href: "/compare",     label: "Vergelijken",  match: (p: string) => p.startsWith("/compare") },
               { href: "/nederland",   label: "Nederland",    match: (p: string) => p.startsWith("/nederland") },
-              { href: "/submissions", label: "Marktoegang",  match: (p: string) => p.startsWith("/submissions") },
+              { href: "/submissions",  label: "Marktoegang",  match: (p: string) => p.startsWith("/submissions") },
+              { href: "/databronnen", label: "Databronnen",  match: (p: string) => p.startsWith("/databronnen") },
             ].map(({ href, label, match }) => (
               <Link
                 key={href}

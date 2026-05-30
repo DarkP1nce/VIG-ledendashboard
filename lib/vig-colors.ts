@@ -4,36 +4,40 @@
  * These hex values are the single source of truth for all charts and diagrams.
  *
  * Core palette (from official VIG publications):
- *   Oncologie        #C5BA7A  sandy khaki
- *   Immunologie      #003087  dark navy
- *   Neurologie       #9BC2D2  powder blue
- *   Cardiovasculair  #E8683C  orange-coral
- *   Diabetes         #E8A0B8  rose pink
- *   Infectieziekten  #7A1D4A  dark burgundy
- *   Vaccins          #F2DEC8  warm cream
- *   Oogheelkunde     #1B5D4C  forest green
- *   Overig           #BEBEBE  gray
+ *   Oncologie                  #C5BA7A  sandy khaki
+ *   Immunologie                #003087  dark navy
+ *   Neurologie                 #9BC2D2  powder blue
+ *   Cardiologie                #E8683C  orange-coral
+ *   Endocrinologie/Metabolisme #E8A0B8  rose pink
+ *   Infectieziekten            #7A1D4A  dark burgundy
+ *   Vaccins                    #C8A87A  warm cream
+ *   Oogheelkunde               #1B5D4C  forest green
+ *   Psychiatrie                #7B6FA8  muted violet
+ *   Respiratoire Ziekten       #5BA3C9  sky blue
+ *   Overig                     #BEBEBE  gray
  */
 
 // ── Chart hex colors (used in Recharts Cell / stroke / fill) ─────────────────
 
 export const VIG_TA_HEX: Record<string, string> = {
-  "Oncologie":           "#C5BA7A",
-  "Immunologie":         "#003087",
-  "Neurologie":          "#9BC2D2",
-  "Cardiovasculair":     "#E8683C",
-  "Diabetes & Obesitas": "#E8A0B8",
-  "Infectieziekten":     "#7A1D4A",
-  "Vaccins":             "#C8A87A",  // cream lightened for chart legibility
-  "Oogheelkunde":        "#1B5D4C",
-  "Hematologie":         "#A63060",
-  "Zeldzame Ziekten":    "#4A8EA8",
-  "Vrouwengezondheid":   "#D4809A",
-  "Botgezondheid":       "#A89268",
-  "Gastro-enterologie":  "#5A9470",
-  "Dermatologie":        "#C8785A",
-  "Biosimilars":         "#6A8EA8",
-  "Overig":              "#BEBEBE",
+  "Oncologie":                    "#C5BA7A",
+  "Immunologie":                  "#003087",
+  "Neurologie":                   "#9BC2D2",
+  "Cardiologie":                  "#E8683C",
+  "Endocrinologie / Metabolisme": "#E8A0B8",
+  "Infectieziekten":              "#7A1D4A",
+  "Vaccins":                      "#C8A87A",
+  "Oogheelkunde":                 "#1B5D4C",
+  "Psychiatrie":                  "#7B6FA8",
+  "Respiratoire Ziekten":         "#5BA3C9",
+  "Hematologie":                  "#A63060",
+  "Zeldzame Ziekten":             "#4A8EA8",
+  "Vrouwengezondheid":            "#D4809A",
+  "Botgezondheid":                "#A89268",
+  "Gastro-enterologie":           "#5A9470",
+  "Dermatologie":                 "#C8785A",
+  "Biosimilars":                  "#6A8EA8",
+  "Overig":                       "#BEBEBE",
 };
 
 // ── Geographic region hex colors ─────────────────────────────────────────────
@@ -59,20 +63,22 @@ export const VIG_PHASE_HEX: Record<number, string> = {
 // ── Tailwind chip classes for TA badges (approximations of VIG palette) ───────
 
 export const VIG_TA_CHIPS: Record<string, { bg: string; text: string }> = {
-  "Oncologie":           { bg: "bg-yellow-100",  text: "text-yellow-800"  },
-  "Immunologie":         { bg: "bg-blue-100",    text: "text-blue-900"    },
-  "Neurologie":          { bg: "bg-sky-100",     text: "text-sky-800"     },
-  "Cardiovasculair":     { bg: "bg-orange-100",  text: "text-orange-800"  },
-  "Diabetes & Obesitas": { bg: "bg-pink-100",    text: "text-pink-800"    },
-  "Infectieziekten":     { bg: "bg-rose-100",    text: "text-rose-900"    },
-  "Vaccins":             { bg: "bg-amber-50",    text: "text-amber-800"   },
-  "Oogheelkunde":        { bg: "bg-teal-100",    text: "text-teal-900"    },
-  "Hematologie":         { bg: "bg-purple-100",  text: "text-purple-900"  },
-  "Zeldzame Ziekten":    { bg: "bg-cyan-100",    text: "text-cyan-900"    },
-  "Vrouwengezondheid":   { bg: "bg-pink-100",    text: "text-pink-700"    },
-  "Botgezondheid":       { bg: "bg-stone-100",   text: "text-stone-700"   },
-  "Gastro-enterologie":  { bg: "bg-emerald-100", text: "text-emerald-800" },
-  "Dermatologie":        { bg: "bg-amber-100",   text: "text-amber-800"   },
-  "Biosimilars":         { bg: "bg-slate-100",   text: "text-slate-700"   },
-  "Overig":              { bg: "bg-zinc-100",    text: "text-zinc-600"    },
+  "Oncologie":                    { bg: "bg-yellow-100",  text: "text-yellow-800"  },
+  "Immunologie":                  { bg: "bg-blue-100",    text: "text-blue-900"    },
+  "Neurologie":                   { bg: "bg-sky-100",     text: "text-sky-800"     },
+  "Cardiologie":                  { bg: "bg-orange-100",  text: "text-orange-800"  },
+  "Endocrinologie / Metabolisme": { bg: "bg-pink-100",    text: "text-pink-800"    },
+  "Infectieziekten":              { bg: "bg-rose-100",    text: "text-rose-900"    },
+  "Vaccins":                      { bg: "bg-amber-50",    text: "text-amber-800"   },
+  "Oogheelkunde":                 { bg: "bg-teal-100",    text: "text-teal-900"    },
+  "Psychiatrie":                  { bg: "bg-violet-100",  text: "text-violet-900"  },
+  "Respiratoire Ziekten":         { bg: "bg-sky-50",      text: "text-sky-700"     },
+  "Hematologie":                  { bg: "bg-purple-100",  text: "text-purple-900"  },
+  "Zeldzame Ziekten":             { bg: "bg-cyan-100",    text: "text-cyan-900"    },
+  "Vrouwengezondheid":            { bg: "bg-pink-100",    text: "text-pink-700"    },
+  "Botgezondheid":                { bg: "bg-stone-100",   text: "text-stone-700"   },
+  "Gastro-enterologie":           { bg: "bg-emerald-100", text: "text-emerald-800" },
+  "Dermatologie":                 { bg: "bg-amber-100",   text: "text-amber-800"   },
+  "Biosimilars":                  { bg: "bg-slate-100",   text: "text-slate-700"   },
+  "Overig":                       { bg: "bg-zinc-100",    text: "text-zinc-600"    },
 };

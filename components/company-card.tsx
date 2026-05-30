@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { Sparkline } from "@/components/charts/sparkline";
@@ -42,6 +43,39 @@ export function CompanyCard({
   rd,
 }: CompanyCardProps) {
   const { displayCurrency } = useDisplayCurrency();
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const rotateY = ((x - cx) / cx) * 7;
+      const rotateX = ((y - cy) / cy) * -7;
+
+      card.style.transition = "box-shadow 400ms cubic-bezier(0.23,1,0.32,1), border-color 200ms ease-out";
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+      card.style.setProperty("--mx", `${x}px`);
+      card.style.setProperty("--my", `${y}px`);
+    };
+
+    const handleMouseLeave = () => {
+      card.style.transition = "transform 450ms cubic-bezier(0.23,1,0.32,1), box-shadow 450ms cubic-bezier(0.23,1,0.32,1), border-color 200ms ease-out";
+      card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)";
+    };
+
+    card.addEventListener("mousemove", handleMouseMove);
+    card.addEventListener("mouseleave", handleMouseLeave);
+    return () => {
+      card.removeEventListener("mousemove", handleMouseMove);
+      card.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, []);
 
   function fmtAmount(value: number | null, fromCurrency: string) {
     if (value === null) return "—";
@@ -60,10 +94,17 @@ export function CompanyCard({
   const currentPrice = quote?.regularMarketPrice ?? lastClose ?? null;
 
   return (
-    <Link href={`/company/${company.slug}`} className="group block">
+    <Link href={`/company/${company.slug}`} className="group block" style={{ perspective: "1200px" }}>
       <Card
-        className="flex h-full flex-col border-zinc-200/70 bg-white p-5 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_18px_44px_-20px_rgba(0,13,46,0.22)]"
-        style={{ borderTopWidth: 3, borderTopColor: company.color }}
+        ref={cardRef}
+        className="card-glass flex h-full flex-col border-white/60 bg-white/80 p-5 backdrop-blur-md hover:border-white/80 dark:border-white/[0.09] dark:bg-white/[0.04] dark:backdrop-blur-md dark:hover:border-white/[0.16]"
+        style={{
+          borderTopWidth: 3,
+          borderTopColor: company.color,
+          "--card-glow": company.color + "66",
+          "--mx": "-200px",
+          "--my": "-200px",
+        } as React.CSSProperties}
       >
         {/* Header: logo inline with name */}
         <div className="flex items-center gap-3">

@@ -26,7 +26,7 @@ const RegioWorldMap = dynamic(
   { ssr: false },
 );
 
-const SEGMENT_YEARS = [2022, 2023, 2024, 2025];
+const SEGMENT_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
 
 const GEO_REGIONS: { key: Region; label: string; color: string }[] = [
   { key: "North America",              label: "Noord-Amerika",      color: VIG_GEO_HEX["North America"] },
