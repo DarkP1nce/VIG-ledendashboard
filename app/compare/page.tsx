@@ -90,21 +90,19 @@ export default async function ComparePage() {
   return (
     <div>
 
-      <header className="pt-20 max-w-3xl text-center mx-auto">
-        <div className="flex items-center justify-center gap-2">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-vig-orange">
-            Vergelijken
-          </p>
-        </div>
-        <h1 className="font-display mt-5 text-5xl font-semibold tracking-tight text-vig-navy sm:text-6xl sm:leading-[1.05]">
-          Bedrijven naast elkaar.
+      <section className="pb-8 pt-12 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy dark:text-zinc-400">
+          Vergelijken
+        </p>
+        <h1 className="font-display mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight text-vig-orange sm:text-5xl">
+          Bedrijven naast elkaar
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">
+        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400">
           Vergelijk omzetgroei (geïndexeerd, cross-currency) en kerncijfers
           tussen de beursgenoteerde VIG-leden. Klik een bedrijf aan of uit om
           de grafiek aan te passen.
         </p>
-      </header>
+      </section>
 
       <section className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
         <div className="rounded-2xl border border-zinc-100 bg-white/20 px-5 py-6 backdrop-blur-sm">

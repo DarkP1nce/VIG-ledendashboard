@@ -18,7 +18,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TrendingUp } from "lucide-react";
 import { formatCurrencyCompact } from "@/lib/format";
 import { useDisplayCurrency } from "@/lib/currency-context";
 import { convertAmount } from "@/lib/fx";
@@ -47,6 +47,16 @@ function useAnimatedValue(target: number, duration = 1400): number {
     return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); };
   }, [target, duration]);
   return display;
+}
+
+// ── Y-axis tick formatter for large revenue values ───────────────────────────
+
+function fmtBillions(v: number, currency: string): string {
+  if (!Number.isFinite(v) || v === 0) return "0";
+  const sym = currency === "EUR" ? "€" : "$";
+  const bn = v / 1e9;
+  if (bn >= 1000) return `${sym}${Math.round(bn / 1000)}T`;
+  return `${sym}${Math.round(bn)} mld`;
 }
 
 // ── Geo active shape ──────────────────────────────────────────────────────────
@@ -162,9 +172,14 @@ export function OverzichtBento({
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#71717a", fontSize: 12 }}
-                    width={56}
-                    tickFormatter={(v: number) => formatCurrencyCompact(v, chartCurrency) ?? ""}
+                    tick={{ fill: "#71717a", fontSize: 11 }}
+                    width={76}
+                    tickCount={5}
+                    domain={[
+                      (dataMin: number) => Math.floor(dataMin * 0.95 / 1e11) * 1e11,
+                      (dataMax: number) => Math.ceil(dataMax * 1.02 / 1e11) * 1e11,
+                    ]}
+                    tickFormatter={(v: number) => fmtBillions(v, chartCurrency)}
                   />
                   <Tooltip
                     cursor={{ stroke: "#e4e4e7", strokeWidth: 1 }}
@@ -295,30 +310,45 @@ export function OverzichtBento({
       </div>
 
       {/* ── Right col: hero stat card ── */}
-      <div className="flex flex-col rounded-2xl bg-vig-blue-secondary p-7 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl motion-reduce:hover:translate-y-0 motion-reduce:hover:brightness-100 motion-reduce:transition-none">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-white/40">
-          Gecombineerde omzet
-        </p>
-        <p className="mt-4 font-display text-4xl font-bold leading-none tracking-tight text-white tabular-nums">
-          {fmtUsd(animRevenue)}
-        </p>
-        <p className="mt-3 text-sm text-white/50">
-          {Math.round(animCompanies)} beursgenoteerde leden
-        </p>
+      <div className="relative flex flex-col overflow-hidden rounded-2xl bg-vig-blue-secondary p-7 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
+        {/* Decorative icon */}
+        <TrendingUp
+          className="pointer-events-none absolute -bottom-5 -right-5 h-40 w-40 rotate-[-10deg] text-white/10"
+          strokeWidth={1}
+        />
 
-        <div className="mt-auto pt-10 flex flex-col gap-2.5">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-vig-orange px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-vig-orange-dark active:scale-[0.97]"
-          >
-            Bekijk bedrijven <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/compare"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 active:scale-[0.97]"
-          >
-            Vergelijken
-          </Link>
+        <div className="relative z-10 flex h-full flex-col">
+          {/* Badge */}
+          <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/70 backdrop-blur-sm">
+            <span className="h-2 w-2 rounded-full bg-vig-orange" />
+            Gecombineerde omzet
+          </div>
+
+          {/* Revenue number */}
+          <div className="flex-grow">
+            <p className="font-display text-4xl font-bold leading-none tracking-tight text-white tabular-nums">
+              {fmtUsd(animRevenue)}
+            </p>
+            <p className="mt-3 text-sm text-white/50">
+              {Math.round(animCompanies)} beursgenoteerde leden
+            </p>
+          </div>
+
+          {/* CTAs */}
+          <div className="mt-auto pt-8 flex flex-col gap-2.5">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-vig-orange px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-vig-orange-dark active:scale-[0.97]"
+            >
+              Bekijk bedrijven <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/compare"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 active:scale-[0.97]"
+            >
+              Vergelijken
+            </Link>
+          </div>
         </div>
       </div>
     </div>

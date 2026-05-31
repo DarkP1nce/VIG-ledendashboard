@@ -121,9 +121,9 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="pb-6 pt-10 text-center">
+      <section className="pb-8 pt-12 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy dark:text-zinc-400">
-          Vereniging Innovatieve Geneesmiddelen
+          Bedrijven
         </p>
         <h1 className="font-display mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight text-vig-orange sm:text-5xl">
           Beursgenoteerde leden

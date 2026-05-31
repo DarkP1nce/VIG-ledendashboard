@@ -159,6 +159,7 @@ export const companies: Company[] = [
     currency: "USD",
     headquarters: "Indianapolis, USA",
     website: "https://www.lilly.com",
+    irUrl: "https://investor.lilly.com/financial-information/annual-reports",
     color: "#C13C44",
     tradingViewSymbol: "NYSE:LLY",
     logoUrl: "https://www.google.com/s2/favicons?domain=lilly.com&sz=128",
@@ -190,6 +191,7 @@ export const companies: Company[] = [
     color: "#E58C40",
     tradingViewSymbol: "NYSE:GSK",
     logoUrl: "https://www.google.com/s2/favicons?domain=gsk.com&sz=128",
+    irUrl: "https://www.gsk.com/en-gb/investors/financial-reports/",
   },
   {
     slug: "ipsen",
@@ -359,6 +361,7 @@ export const companies: Company[] = [
     color: "#7B4F9E",
     tradingViewSymbol: "NASDAQ:INCY",
     logoUrl: "https://www.google.com/s2/favicons?domain=incyte.com&sz=128",
+    irUrl: "https://investor.incyte.com",
   },
   {
     slug: "organon",
