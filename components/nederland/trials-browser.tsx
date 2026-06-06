@@ -473,11 +473,6 @@ export function TrialsBrowser({
   useEffect(() => { fetchTrials(); }, [fetchTrials]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  const hasFilters =
-    indicatie !== "Alle" || status !== "Alle" || sponsorType !== "Alle" ||
-    vigOnly || vigLid !== "Alle" || wervend || jaar !== "Alle" || fase !== "Alle" ||
-    ziekenhuis !== "Alle" || !!search;
-
   function clearFilters() {
     setSearch(""); setIndicatie("Alle"); setStatus("Alle"); setSponsor("Alle");
     setVigOnly(false); setVigLid("Alle"); setWervend(false);
