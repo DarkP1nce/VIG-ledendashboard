@@ -34,7 +34,7 @@ export function MobileNav() {
               { href: "/overzicht",   label: "Overzicht",    match: (p: string) => p.startsWith("/overzicht") },
               { href: "/",            label: "Bedrijven",    match: (p: string) => p === "/" || p.startsWith("/company") },
               { href: "/compare",     label: "Vergelijken",  match: (p: string) => p.startsWith("/compare") },
-              { href: "/nederland",   label: "Nederland",    match: (p: string) => p.startsWith("/nederland") },
+              { href: "/nederland",   label: "Nederland",    match: (p: string) => p.startsWith("/nederland") || p.startsWith("/horizonscan") || p.startsWith("/doorlooptijden") },
               { href: "/submissions",  label: "Marktoegang",  match: (p: string) => p.startsWith("/submissions") },
               { href: "/databronnen", label: "Databronnen",  match: (p: string) => p.startsWith("/databronnen") },
             ].map(({ href, label, match }) => (
