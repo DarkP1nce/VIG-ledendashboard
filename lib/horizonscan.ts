@@ -216,6 +216,48 @@ export async function getHorizonscanPageData(): Promise<HorizonscanPageData> {
   return { stats, domeinFaseData, domeinSluisData, alleGroepen };
 }
 
+// ── Enkelvoudige stofnaam ophalen voor detailpagina ───────────────────────────
+
+export async function getHorizonscanGroep(stofnaam: string): Promise<HorizonscanGroep | null> {
+  const { data, error } = await supabase
+    .from("horizonscan_middelen")
+    .select(
+      "stofnaam, merknaam, fabrikant, domein, registratiefase, verwachte_registratie_jaar, " +
+      "geneesmiddelensluis, therapeutische_waarde, weesgeneesmiddel, atmp, bekostigingskader, " +
+      "uitgebreide_indicatie, reden_van_opname, totale_kosten_str, patientvolume_str, patientvolume_max"
+    )
+    .ilike("stofnaam", stofnaam);
+
+  if (error || !data || data.length === 0) return null;
+
+  const rows = data as unknown as HorizonscanMiddel[];
+  const first = rows[0];
+
+  const groep: HorizonscanGroep = {
+    stofnaam:                   first.stofnaam,
+    merknaam:                   first.merknaam,
+    fabrikant:                  first.fabrikant,
+    domein:                     first.domein,
+    registratiefase:            first.registratiefase,
+    verwachte_registratie_jaar: first.verwachte_registratie_jaar,
+    geneesmiddelensluis:        first.geneesmiddelensluis,
+    therapeutische_waarde:      first.therapeutische_waarde,
+    weesgeneesmiddel:           first.weesgeneesmiddel,
+    atmp:                       first.atmp,
+    indicaties:                 rows.map((r) => ({
+      uitgebreide_indicatie: r.uitgebreide_indicatie,
+      reden_van_opname:      r.reden_van_opname,
+      bekostigingskader:     r.bekostigingskader,
+      therapeutische_waarde: r.therapeutische_waarde,
+      totale_kosten_str:     r.totale_kosten_str,
+      patientvolume_str:     r.patientvolume_str,
+      patientvolume_max:     r.patientvolume_max ?? null,
+    })),
+  };
+
+  return groep;
+}
+
 // ── Grafiek 1 — Pipeline per jaar (aparte tabel) ───────────────────────────────
 
 export async function getPipelineJaarData(): Promise<PipelineJaarRij[]> {

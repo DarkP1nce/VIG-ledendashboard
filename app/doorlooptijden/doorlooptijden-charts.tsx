@@ -22,6 +22,7 @@ import { getMvhCanonicalName, getMvhSlug } from "@/lib/doorlooptijden-normalisat
 import { CompanyMonogram } from "@/components/company-monogram";
 import { getCompanyBySlug } from "@/data/companies";
 import type { TrendRow, LopendRow, IndicatieRow } from "@/lib/doorlooptijden-types";
+import { PanelTrigger } from "@/components/global-search/panel-trigger";
 
 // ── Kleuren ────────────────────────────────────────────────────────────────────
 const C_NAVY   = "#000d2e";
@@ -1186,13 +1187,14 @@ export function DoorlooptijdenCharts({
                               <span className="w-3.5 shrink-0" />
                             )}
                             <div>
-                              <p className="font-medium text-vig-navy dark:text-zinc-100">
+                              <p className="group flex items-center gap-1 font-medium text-vig-navy dark:text-zinc-100">
                                 {groep.stofnaam}
                                 {hasMultiple && (
                                   <span className="ml-1.5 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                                     {groep.rijen.length}
                                   </span>
                                 )}
+                                <PanelTrigger stofnaam={groep.stofnaam} />
                               </p>
                               {groep.merknaam && (
                                 <p className="text-xs text-zinc-400">{groep.merknaam}</p>
@@ -1475,13 +1477,14 @@ export function DoorlooptijdenCharts({
                               <span className="w-3.5 shrink-0" />
                             )}
                             <div>
-                              <p className="font-medium text-vig-navy dark:text-zinc-100">
+                              <p className="group flex items-center gap-1 font-medium text-vig-navy dark:text-zinc-100">
                                 {groep.stofnaam}
                                 {hasMultiple && (
                                   <span className="ml-1.5 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                                     {groep.indicaties.length}
                                   </span>
                                 )}
+                                <PanelTrigger stofnaam={groep.stofnaam} />
                               </p>
                               {groep.merknaam && (
                                 <p className="text-xs text-zinc-400">{groep.merknaam}</p>

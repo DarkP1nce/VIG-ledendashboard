@@ -11,6 +11,9 @@ import { NavMenuBar } from "@/components/nav-menu-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { companies } from "@/data/companies";
 import { CurrencyProvider } from "@/lib/currency-context";
+import { GlobalSearchProvider } from "@/components/global-search/global-search-context";
+import { DrugSearchBar } from "@/components/global-search/drug-search-bar";
+import { DrugSlideOver } from "@/components/global-search/drug-slide-over";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -55,10 +58,12 @@ export default function RootLayout({
     <html lang="nl" className={plusJakartaSans.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-[#fcf9f8] font-sans text-vig-navy antialiased dark:bg-[#020409] dark:text-zinc-100">
       <CurrencyProvider>
+      <GlobalSearchProvider>
+        <DrugSlideOver />
         <ParallaxBg />
         <header className="sticky top-0 z-40 px-4 pt-3 pb-4 backdrop-blur-sm">
           <div className="mx-auto max-w-7xl">
-            <div className="relative flex items-center justify-between gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-zinc-900/95 dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.04)] dark:ring-white/[0.05]">
+            <div className="relative flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-zinc-900/95 dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.04)] dark:ring-white/[0.05]">
               {/* Logo */}
               <Link href="/overzicht" className="flex shrink-0 items-center">
                 <img src="/vig-logo.svg" alt="Vereniging Innovatieve Geneesmiddelen" className="h-12 w-auto" />
@@ -67,8 +72,12 @@ export default function RootLayout({
               <nav className="absolute left-1/2 hidden -translate-x-1/2 sm:block">
                 <NavMenuBar />
               </nav>
+              {/* Drug search — zichtbaar op grote schermen */}
+              <div className="hidden xl:block xl:w-64 xl:ml-auto">
+                <DrugSearchBar />
+              </div>
               {/* Controls */}
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <div className="ml-auto xl:ml-2 flex shrink-0 items-center gap-1.5">
                 <CommandPalette companies={companies} />
                 <ThemeToggle />
                 <MobileNav />
@@ -215,6 +224,7 @@ export default function RootLayout({
 
           </div>
         </footer>
+      </GlobalSearchProvider>
       </CurrencyProvider>
       </body>
     </html>

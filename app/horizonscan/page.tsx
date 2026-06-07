@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Activity } from "lucide-react";
+import Link from "next/link";
+import { Activity, ChevronRight } from "lucide-react";
 import { getHorizonscanPageData, getPipelineJaarData } from "@/lib/horizonscan";
 import { AnimatedStat }     from "@/components/animated-stat";
 import { PipelineJaarChart } from "@/components/horizonscan/pipeline-jaar-chart";
@@ -183,17 +184,18 @@ export default async function HorizonscanPage() {
       <div className="mt-14">
 
         {/* Sectie-header */}
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-vig-orange/10">
+        <Link href="/horizonscan/sluisdruk" className="group mb-6 flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-vig-orange/10 transition-colors group-hover:bg-vig-orange/20">
             <Activity className="h-4 w-4 text-vig-orange" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-vig-navy dark:text-zinc-100">Sluisdruk monitor</h2>
+            <h2 className="text-base font-semibold text-vig-navy underline-offset-2 group-hover:underline dark:text-zinc-100">Sluisdruk monitor</h2>
             <p className="text-xs text-zinc-400">
               Instroom, verdeling en verwachte druk op de geneesmiddelensluis
             </p>
           </div>
-        </div>
+          <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-zinc-300 transition-transform group-hover:translate-x-0.5 group-hover:text-vig-orange dark:text-zinc-600" />
+        </Link>
 
         {/* Sluisdruk KPI's */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">

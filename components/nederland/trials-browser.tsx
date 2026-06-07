@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Trial } from "@/lib/trials";
+import { PanelTrigger } from "@/components/global-search/panel-trigger";
 import { INDICATIE_ORDER } from "@/lib/trials";
 import { VIG_TA_CHIPS } from "@/lib/vig-colors";
 import { cn } from "@/lib/utils";
@@ -753,9 +754,14 @@ export function TrialsBrowser({
                     </td>
                     {/* Interventie */}
                     <td className="px-3 py-3 align-top">
-                      <span className="block truncate text-xs text-zinc-600 dark:text-zinc-400">
-                        {t.interventie || <span className="text-zinc-300">—</span>}
-                      </span>
+                      <div className="group flex items-center gap-1">
+                        <span className="block truncate text-xs text-zinc-600 dark:text-zinc-400">
+                          {t.interventie || <span className="text-zinc-300">—</span>}
+                        </span>
+                        {t.interventie && (
+                          <PanelTrigger stofnaam={t.interventie.split(" / ")[0]} />
+                        )}
+                      </div>
                     </td>
                     {/* Deelnemers */}
                     <td className="px-3 py-3 align-top text-right text-xs tabular-nums text-zinc-500">

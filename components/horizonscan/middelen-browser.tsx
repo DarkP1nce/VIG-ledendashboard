@@ -11,6 +11,7 @@ import { companies } from "@/data/companies";
 import type { Company } from "@/data/companies";
 import { VIG_SPONSOR_SEARCH } from "@/lib/trials";
 import { CompanyMonogram } from "@/components/company-monogram";
+import { PanelTrigger } from "@/components/global-search/panel-trigger";
 
 const PAGE_SIZE = 10;
 
@@ -520,7 +521,7 @@ export function MiddelenBrowser({ groepen }: Props) {
                         <FabrikantCell fabrikant={groep.fabrikant} />
                       </td>
                       <td className="max-w-[140px] px-4 py-3">
-                        <div className="flex items-center gap-1.5">
+                        <div className="group flex items-center gap-1.5">
                           <Link
                             href={`/horizonscan/${encodeURIComponent(groep.stofnaam)}`}
                             className="font-medium text-vig-navy underline-offset-2 hover:underline dark:text-zinc-100"
@@ -532,6 +533,7 @@ export function MiddelenBrowser({ groepen }: Props) {
                               {groep.indicaties.length}
                             </span>
                           )}
+                          <PanelTrigger stofnaam={groep.stofnaam} />
                         </div>
                       </td>
                       <td className="max-w-[110px] truncate px-4 py-3 text-zinc-600 dark:text-zinc-400">
