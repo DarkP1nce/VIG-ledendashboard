@@ -46,11 +46,23 @@ export function FinancialsChart({
   const [mounted, setMounted] = useState(false);
   const quarterlyDisabled = quarterly.length === 0;
 
+  const availableAnnual = annual.filter((p) => p.revenue !== null || p.netIncome !== null).length;
+  const availableQuarterly = quarterly.filter((p) => p.revenue !== null || p.netIncome !== null).length;
+
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (period === "annual" && range === "1y") setRange("5y");
   }, [period, range]);
+
+  // Auto-fallback to "all" when selected range exceeds available data
+  useEffect(() => {
+    const opt = RANGE_OPTIONS.find((r) => r.value === range);
+    if (!opt || opt.years === null) return;
+    const needed = period === "annual" ? opt.years : opt.years * 4;
+    const available = period === "annual" ? availableAnnual : availableQuarterly;
+    if (needed > available) setRange("all");
+  }, [period, range, availableAnnual, availableQuarterly]);
 
   const data = useMemo(() => {
     const rows = period === "annual" ? annual : quarterly;
@@ -84,7 +96,12 @@ export function FinancialsChart({
             onChange={setPeriod}
             quarterlyDisabled={quarterlyDisabled}
           />
-          <RangeToggle value={range} onChange={setRange} period={period} />
+          <RangeToggle
+            value={range}
+            onChange={setRange}
+            period={period}
+            availableYears={period === "annual" ? availableAnnual : Math.floor(availableQuarterly / 4)}
+          />
         </div>
       </div>
 
@@ -228,31 +245,39 @@ function RangeToggle({
   value,
   onChange,
   period,
+  availableYears,
 }: {
   value: Range;
   onChange: (v: Range) => void;
   period: Period;
+  availableYears: number;
 }) {
   const visible = RANGE_OPTIONS.filter(
     (opt) => !(period === "annual" && opt.value === "1y"),
   );
   return (
     <div className="inline-flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium">
-      {visible.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          className={cn(
-            "rounded-md px-2.5 py-1 transition-colors",
-            value === opt.value
-              ? "bg-white text-vig-navy shadow-sm"
-              : "text-zinc-600 hover:text-vig-navy",
-          )}
-        >
-          {opt.label}
-        </button>
-      ))}
+      {visible.map((opt) => {
+        const insufficient = opt.years !== null && opt.years > availableYears;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            disabled={insufficient}
+            onClick={() => !insufficient && onChange(opt.value)}
+            title={insufficient ? `Niet genoeg data (${availableYears} jaar beschikbaar)` : undefined}
+            className={cn(
+              "rounded-md px-2.5 py-1 transition-colors",
+              value === opt.value
+                ? "bg-white text-vig-navy shadow-sm"
+                : "text-zinc-600 hover:text-vig-navy",
+              insufficient && "cursor-not-allowed opacity-35 hover:text-zinc-600",
+            )}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -148,7 +148,7 @@ export function PipelineComparisonView({ companies }: { companies: Company[] }) 
   return (
     <div className="mt-6 space-y-4">
       {/* Header + phase filter */}
-      <div className="rounded-2xl border border-zinc-200 bg-white px-6 py-5 shadow-card">
+      <div className="rounded-2xl border border-zinc-200 bg-white px-6 py-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           Klinische pipeline vergeleken
         </p>
@@ -221,7 +221,7 @@ export function PipelineComparisonView({ companies }: { companies: Company[] }) 
 
       {/* Matrix view */}
       {!showIndicaties && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
           <div className="overflow-x-auto">
             <table className="border-separate border-spacing-0">
               <thead>
@@ -341,7 +341,7 @@ export function PipelineComparisonView({ companies }: { companies: Company[] }) 
           {indicationsByTa.map(({ ta, indications }) => {
             const taColor = VIG_TA_HEX[ta] ?? "#BEBEBE";
             return (
-              <div key={ta} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+              <div key={ta} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
                 <div className="flex items-center gap-2.5 border-b border-zinc-100 px-5 py-3">
                   <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: taColor }} />
                   <span className="text-sm font-semibold text-vig-navy">{ta}</span>

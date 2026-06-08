@@ -11,6 +11,7 @@ interface AnimatedStatProps {
   sublabel?: string;
   duration?: number;
   valueClassName?: string;
+  tooltip?: React.ReactNode;
 }
 
 export function AnimatedStat({
@@ -22,6 +23,7 @@ export function AnimatedStat({
   sublabel,
   duration = 1400,
   valueClassName,
+  tooltip,
 }: AnimatedStatProps) {
   const [display, setDisplay] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -50,9 +52,12 @@ export function AnimatedStat({
         {display.toFixed(decimals)}
         {suffix}
       </p>
-      <p className="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</p>
+      <p className="mt-1 flex items-center gap-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+        {label}
+        {tooltip}
+      </p>
       {sublabel && (
-        <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{sublabel}</p>
+        <p className="mt-0.5 text-xs text-zinc-900 dark:text-zinc-200">{sublabel}</p>
       )}
     </div>
   );

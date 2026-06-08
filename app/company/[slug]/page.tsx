@@ -11,9 +11,13 @@ import { CsvExportButton } from "@/components/csv-export-button";
 import { FinancialsTabs } from "@/components/financials-tabs";
 import { KeyMetricsRow } from "@/components/key-metrics-row";
 import { PipelineOverview } from "@/components/pipeline-overview";
+import { VergoedingsstatusBlock } from "@/components/vergoedingsstatus-block";
 import { companies, getCompanyBySlug } from "@/data/companies";
 import { getPipeline } from "@/data/pipeline";
 import { getSegmentsForTicker } from "@/data/segments";
+import { supabase } from "@/lib/supabase";
+import { getMvhAliases } from "@/lib/doorlooptijden-normalisatie";
+import type { MiddelenRow, IndicatieRow, LopendRow } from "@/lib/doorlooptijden-types";
 import {
   getHistoricalPrices5y,
   getIncomeStatementAnnual,
@@ -53,12 +57,37 @@ export default async function CompanyDetailPage({ params }: PageProps) {
   const company = getCompanyBySlug(params.slug);
   if (!company) notFound();
 
-  const [quote, annual, quarterly, prices] = await Promise.all([
-    getQuote(company.ticker),
-    getIncomeStatementAnnual(company.ticker),
-    getIncomeStatementQuarterly(company.ticker),
-    getHistoricalPrices5y(company.ticker),
-  ]);
+  const mvhAliases = getMvhAliases(params.slug);
+
+  const [quote, annual, quarterly, prices, middelen, indicaties, lopend] =
+    await Promise.all([
+      getQuote(company.ticker),
+      getIncomeStatementAnnual(company.ticker),
+      getIncomeStatementQuarterly(company.ticker),
+      getHistoricalPrices5y(company.ticker),
+      mvhAliases.length > 0
+        ? supabase
+            .from("doorlooptijden_middelen")
+            .select("*")
+            .in("marktvergunninghouder", mvhAliases)
+            .then((r) => (r.data ?? []) as MiddelenRow[])
+        : Promise.resolve([] as MiddelenRow[]),
+      mvhAliases.length > 0
+        ? supabase
+            .from("doorlooptijden_indicaties")
+            .select("*")
+            .in("marktvergunninghouder", mvhAliases)
+            .order("besluit_jaar", { ascending: false })
+            .then((r) => (r.data ?? []) as IndicatieRow[])
+        : Promise.resolve([] as IndicatieRow[]),
+      mvhAliases.length > 0
+        ? supabase
+            .from("doorlooptijden_lopend")
+            .select("*")
+            .in("marktvergunninghouder", mvhAliases)
+            .then((r) => (r.data ?? []) as LopendRow[])
+        : Promise.resolve([] as LopendRow[]),
+    ]);
 
   const allSegments = getSegmentsForTicker(company.ticker);
   const pipeline = getPipeline(company.ticker);
@@ -133,7 +162,7 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         <div className="lg:col-span-1">
           <QuoteTile quote={quote} currency={company.currency} />
         </div>
-        <div className="rounded-2xl border bg-white p-6 shadow-card lg:col-span-2">
+        <div className="rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none lg:col-span-2">
           <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
             Financiële resultaten
           </h2>
@@ -147,7 +176,7 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
+      <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
           Beurskoers
         </h2>
@@ -165,14 +194,15 @@ export default async function CompanyDetailPage({ params }: PageProps) {
           <SegmentSection
             allYears={allSegments}
             source={allSegments.sort((a, b) => b.fiscalYear - a.fiscalYear)[0]?.source}
+            currency={company.currency}
           />
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border bg-white p-6 shadow-card">
+            <div className="rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
               <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">Ziektegebieden</h2>
               <p className="mt-4 text-sm text-zinc-500">Geen segmentdata beschikbaar.</p>
             </div>
-            <div className="rounded-2xl border bg-white p-6 shadow-card">
+            <div className="rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
               <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">Geografische omzet</h2>
               <p className="mt-4 text-sm text-zinc-500">Geen segmentdata beschikbaar.</p>
             </div>
@@ -180,7 +210,7 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
+      <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
           R&amp;D-investeringen
         </h2>
@@ -192,8 +222,14 @@ export default async function CompanyDetailPage({ params }: PageProps) {
         </div>
       </section>
 
+      <VergoedingsstatusBlock
+        middelen={middelen}
+        indicaties={indicaties}
+        lopend={lopend}
+      />
+
       {pipeline && (
-        <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
+        <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">

@@ -191,6 +191,15 @@ export interface VigLidJaarData {
 
 export type VigLidChartData = Record<string, VigLidJaarData>;
 
+const START_JAAR = 2020;
+const HUIDIG_JAAR = new Date().getFullYear();
+
+function maakTally(empty: () => Omit<JaarFaseData, "jaar">): Record<number, Omit<JaarFaseData, "jaar">> {
+  const tally: Record<number, Omit<JaarFaseData, "jaar">> = {};
+  for (let j = START_JAAR; j <= HUIDIG_JAAR; j++) tally[j] = empty();
+  return tally;
+}
+
 function bucketFase(fase: string): keyof Omit<JaarFaseData, "jaar"> {
   if (fase.startsWith("Fase 1") || fase.startsWith("Vroege fase 1")) return "Fase 1";
   if (fase.startsWith("Fase 2")) return "Fase 2";
@@ -217,9 +226,7 @@ export async function getIndustrieJaarFaseData(): Promise<IndustrieChartData> {
   const result: IndustrieChartData = {};
 
   for (const ind of INDICATIE_ORDER) {
-    const tally: Record<number, Omit<JaarFaseData, "jaar">> = {
-      2020: empty(), 2021: empty(), 2022: empty(), 2023: empty(), 2024: empty(), 2025: empty(),
-    };
+    const tally = maakTally(empty);
     for (const row of rows) {
       if (row.indicatiegebied !== ind) continue;
       const jaar = parseInt(row.start_datum.slice(0, 4), 10);
@@ -250,9 +257,7 @@ export async function getVigLidJaarFaseData(): Promise<VigLidChartData> {
 
   for (const c of companies) {
     const terms = getVigTerms(c.shortName).map((t) => t.toLowerCase());
-    const tally: Record<number, Omit<JaarFaseData, "jaar">> = {
-      2020: empty(), 2021: empty(), 2022: empty(), 2023: empty(), 2024: empty(), 2025: empty(),
-    };
+    const tally = maakTally(empty);
     const byIndicatie: Record<string, number> = {};
 
     for (const row of rows) {
@@ -323,6 +328,98 @@ export async function getVigStudyData(): Promise<{
 
   const count = Object.values(byCompany).reduce((s, ids) => s + ids.length, 0);
   return { count, byCompany };
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Charts: instellingen, kwartaal, steden
+// ──────────────────────────────────────────────────────────────────────────────
+
+export interface InstellingCount {
+  naam:  string;
+  count: number;
+}
+
+export interface KwartaalCount {
+  label:     string; // "2020 Q1"
+  totaal:    number;
+  industrie: number;
+}
+
+export interface StadCount {
+  stad:  string;
+  count: number;
+}
+
+export async function getTopInstellingen(limit = 10): Promise<InstellingCount[]> {
+  const rows = await fetchAllRows<Pick<Trial, "nl_vestigingen">>(
+    (from, to) => supabase.from("trials_nl").select("nl_vestigingen").range(from, to)
+  );
+  const tally: Record<string, number> = {};
+  for (const row of rows) {
+    if (!row.nl_vestigingen) continue;
+    for (const inst of row.nl_vestigingen.split(";")) {
+      const name = inst.trim();
+      if (!name || name.toLowerCase() === "onbekend") continue;
+      tally[name] = (tally[name] ?? 0) + 1;
+    }
+  }
+  return Object.entries(tally)
+    .map(([naam, count]) => ({ naam, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
+export async function getKwartaalTrend(): Promise<KwartaalCount[]> {
+  const rows = await fetchAllRows<Pick<Trial, "start_datum" | "sponsor_type">>(
+    (from, to) => supabase.from("trials_nl")
+      .select("start_datum, sponsor_type")
+      .not("start_datum", "is", null)
+      .range(from, to)
+  );
+
+  const tally: Record<string, { totaal: number; industrie: number }> = {};
+  const huidigJaar = new Date().getFullYear();
+
+  for (const row of rows) {
+    if (!row.start_datum) continue;
+    const jaar = parseInt(row.start_datum.slice(0, 4), 10);
+    if (jaar < START_JAAR || jaar > huidigJaar) continue;
+    const maand = parseInt(row.start_datum.slice(5, 7), 10);
+    const kwartaal = Math.ceil(maand / 3);
+    const key = `${jaar} Q${kwartaal}`;
+    if (!tally[key]) tally[key] = { totaal: 0, industrie: 0 };
+    tally[key].totaal++;
+    if (row.sponsor_type === "Industrie") tally[key].industrie++;
+  }
+
+  // Ensure every quarter from START_JAAR to now exists
+  const result: KwartaalCount[] = [];
+  for (let j = START_JAAR; j <= huidigJaar; j++) {
+    const maxQ = j === huidigJaar ? Math.ceil((new Date().getMonth() + 1) / 3) : 4;
+    for (let q = 1; q <= maxQ; q++) {
+      const label = `${j} Q${q}`;
+      result.push({ label, totaal: tally[label]?.totaal ?? 0, industrie: tally[label]?.industrie ?? 0 });
+    }
+  }
+  return result;
+}
+
+export async function getStedentDistributie(): Promise<StadCount[]> {
+  const rows = await fetchAllRows<Pick<Trial, "nl_steden">>(
+    (from, to) => supabase.from("trials_nl").select("nl_steden").range(from, to)
+  );
+  const tally: Record<string, number> = {};
+  for (const row of rows) {
+    if (!row.nl_steden) continue;
+    for (const stad of row.nl_steden.split(";")) {
+      const name = stad.trim();
+      if (!name || name.toLowerCase() === "onbekend") continue;
+      tally[name] = (tally[name] ?? 0) + 1;
+    }
+  }
+  return Object.entries(tally)
+    .map(([stad, count]) => ({ stad, count }))
+    .sort((a, b) => b.count - a.count);
 }
 
 export async function getFilterOptions(): Promise<{

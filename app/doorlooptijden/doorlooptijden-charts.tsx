@@ -18,11 +18,13 @@ import {
 import { X, ChevronUp, ChevronDown, ChevronRight, ExternalLink, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatedStat } from "@/components/animated-stat";
-import { getMvhCanonicalName, getMvhSlug } from "@/lib/doorlooptijden-normalisatie";
+import { getMvhCanonicalName, getMvhSlug, normaliseerMerknaam } from "@/lib/doorlooptijden-normalisatie";
+import { isVigLid } from "@/lib/vig-leden";
 import { CompanyMonogram } from "@/components/company-monogram";
 import { getCompanyBySlug } from "@/data/companies";
 import type { TrendRow, LopendRow, IndicatieRow } from "@/lib/doorlooptijden-types";
 import { PanelTrigger } from "@/components/global-search/panel-trigger";
+import { InfoTooltip } from "@/components/ui/info-tooltip";
 
 // ── Kleuren ────────────────────────────────────────────────────────────────────
 const C_NAVY   = "#000d2e";
@@ -34,6 +36,14 @@ const FASE_KLEUREN = {
   fase2: "#E8683C",
   fase3: "#9BC2D2",
 };
+
+// ── Groeperingssleutel (identiek aan vergoedingGroepKey in domain-content.tsx) ──
+// stofnaam + genormaliseerde merknaam; fallback op stofnaam + MVH bij null merknaam.
+function dtGroepKey(stofnaam: string, merknaam: string | null, mvh: string | null): string {
+  const s = stofnaam.toLowerCase();
+  const m = normaliseerMerknaam(merknaam);
+  return m ? `${s}::${m}` : `${s}::mvh:${mvh ?? ""}`;
+}
 
 // ── Hulpfuncties ───────────────────────────────────────────────────────────────
 function fmt(n: number | null | undefined): string {
@@ -259,10 +269,11 @@ function MvhLogo({ display, slug }: { display: string; slug: string | null }) {
 
 // ── KPI Kaart ──────────────────────────────────────────────────────────────────
 function KpiKaart({
-  value, suffix = "", prefix = "", decimals = 0, label, sublabel, highlight,
+  value, suffix = "", prefix = "", decimals = 0, label, sublabel, highlight, tooltip,
 }: {
   value: number; suffix?: string; prefix?: string; decimals?: number;
   label: string; sublabel?: string; highlight?: "orange" | "red";
+  tooltip?: React.ReactNode;
 }) {
   return (
     <div className={cn(
@@ -280,6 +291,7 @@ function KpiKaart({
         decimals={decimals}
         label={label}
         sublabel={sublabel}
+        tooltip={tooltip}
         valueClassName={cn(
           "font-display text-2xl font-bold tabular-nums tracking-tight sm:text-3xl",
           highlight === "red" ? "text-rose-600 dark:text-rose-400"
@@ -309,9 +321,9 @@ interface Props {
   indicaties: IndicatieRow[];
   kpis: {
     avgWachttijd: number;
-    avgToegang: number;
     afgewezen2024_2025: number;
     aantalLopend: number;
+    aantalLopendMiddelen: number;
     bovenBenchmark: number;
   };
   maxJaar: number;
@@ -404,7 +416,7 @@ export function DoorlooptijdenCharts({
     lopend.forEach((r) => {
       if (!r.marktvergunninghouder) return;
       if (lopendCategorie === "GVS" ? r.categorie !== "GVS" : r.categorie === "GVS") return;
-      if (lopendFilterVIG && !getMvhSlug(r.marktvergunninghouder)) return;
+      if (lopendFilterVIG && !isVigLid(r.marktvergunninghouder)) return;
       s.add(getMvhCanonicalName(r.marktvergunninghouder));
     });
     return Array.from(s).sort();
@@ -416,11 +428,11 @@ export function DoorlooptijdenCharts({
   }, [lopend, lopendCategorie]);
 
   const lopendIntraCount = useMemo(() =>
-    new Set(lopend.filter((r) => r.categorie !== "GVS" && (!lopendFilterVIG || !!getMvhSlug(r.marktvergunninghouder ?? ""))).map((r) => r.stofnaam.toLowerCase())).size,
+    new Set(lopend.filter((r) => r.categorie !== "GVS" && (!lopendFilterVIG || isVigLid(r.marktvergunninghouder))).map((r) => dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder))).size,
     [lopend, lopendFilterVIG],
   );
   const lopendGVSCount = useMemo(() =>
-    new Set(lopend.filter((r) => r.categorie === "GVS" && (!lopendFilterVIG || !!getMvhSlug(r.marktvergunninghouder ?? ""))).map((r) => r.stofnaam.toLowerCase())).size,
+    new Set(lopend.filter((r) => r.categorie === "GVS" && (!lopendFilterVIG || isVigLid(r.marktvergunninghouder))).map((r) => dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder))).size,
     [lopend, lopendFilterVIG],
   );
 
@@ -449,12 +461,12 @@ export function DoorlooptijdenCharts({
 
     const map = new Map<string, LopendGroep>();
     for (const r of filtered) {
-      const key = r.stofnaam.toLowerCase();
+      const key = dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder);
       const mvhRaw = r.marktvergunninghouder ?? "";
       if (!map.has(key)) {
         map.set(key, {
           stofnaam: r.stofnaam,
-          merknaam: r.merknaam,
+          merknaam: normaliseerMerknaam(r.merknaam),
           mvhDisplay: getMvhCanonicalName(mvhRaw),
           mvhSlug: getMvhSlug(mvhRaw) ?? null,
           indicatiegebieden: [],
@@ -467,6 +479,8 @@ export function DoorlooptijdenCharts({
         });
       }
       const g = map.get(key)!;
+      // Bij co-marketing: gebruik eerste VIG-slug die gevonden wordt (voor VIG-filter + logo)
+      if (!g.mvhSlug) { const s = getMvhSlug(mvhRaw) ?? null; if (s) g.mvhSlug = s; };
       if (r.indicatiegebied && !g.indicatiegebieden.includes(r.indicatiegebied))
         g.indicatiegebieden.push(r.indicatiegebied);
       if (r.huidige_status && !g.statussen.includes(r.huidige_status))
@@ -527,10 +541,53 @@ export function DoorlooptijdenCharts({
 
   // ── Indicaties tabel ──────────────────────────────────────────────────────
   const [filterVIGAfgerond, setFilterVIGAfgerond] = useState(true);
+  const [filterGebied, setFilterGebied]           = useState("Alle");
+
+  // ── Toegankelijkheidsratio — twee metrics op middelniveau ─────────────────
+  // filterVIGAfgerond = alleenVig equivalent (beide default true)
+  // filterGebied meegenomen zodat de KPI overeenkomt met /domein/[slug]
+  const mkSleutelDT = (stofnaam: string, merknaam: string | null) =>
+    `${stofnaam.toLowerCase()}::${(normaliseerMerknaam(merknaam) ?? "").toLowerCase()}`;
+
+  const { c1VergDT, c1DefDT, c2TotDT } = useMemo(() => {
+    let srcInd    = filterVIGAfgerond ? indicaties.filter((r) => isVigLid(r.marktvergunninghouder)) : indicaties;
+    let srcLopend = filterVIGAfgerond ? lopend.filter((r)     => isVigLid(r.marktvergunninghouder)) : lopend;
+    if (filterGebied !== "Alle") {
+      srcInd    = srcInd.filter((r)    => r.indicatiegebied === filterGebied);
+      srcLopend = srcLopend.filter((r) => r.indicatiegebied === filterGebied);
+    }
+
+    // Eén map voor beide metrics: vergoed/afgewezen uit indicaties, lopend uit lopend-tabel
+    const map = new Map<string, { vergoed: boolean; afgewezen: boolean; lopend: boolean }>();
+    for (const r of srcInd) {
+      const key = mkSleutelDT(r.stofnaam, r.merknaam);
+      if (!map.has(key)) map.set(key, { vergoed: false, afgewezen: false, lopend: false });
+      const m = map.get(key)!;
+      const s = (r.vergoeding_status ?? "").toLowerCase();
+      if (s.includes("vergoed"))   m.vergoed   = true;
+      if (s.includes("afgewezen")) m.afgewezen = true;
+    }
+    for (const r of srcLopend) {
+      const key = mkSleutelDT(r.stofnaam, r.merknaam);
+      if (!map.has(key)) map.set(key, { vergoed: false, afgewezen: false, lopend: false });
+      map.get(key)!.lopend = true;
+    }
+
+    const vals = [...map.values()];
+    return {
+      c1VergDT: vals.filter((m) => m.vergoed).length,
+      c1DefDT:  vals.filter((m) => m.vergoed || m.afgewezen).length,
+      c2TotDT:  vals.filter((m) => m.vergoed || m.afgewezen || m.lopend).length,
+    };
+  }, [indicaties, lopend, filterVIGAfgerond, filterGebied]);
+
+  // Teller identiek voor beide cijfers; alleen noemer verschilt
+  const cijfer1DT = c1DefDT > 0 ? Math.round((c1VergDT / c1DefDT) * 100) : null;
+  const cijfer2DT = c2TotDT > 0 ? Math.round((c1VergDT / c2TotDT) * 100) : null;
+
   const [afgerondZichtbaar, setAfgerondZichtbaar] = useState(8);
   const [afgerondZoekterm, setAfgerondZoekterm] = useState("");
   const [filterBedrijf, setFilterBedrijf] = useState("Alle");
-  const [filterGebied, setFilterGebied]   = useState("Alle");
   const [filterStatus, setFilterStatus]   = useState("Alle");
   const [filterJaar, setFilterJaar]       = useState("Alle");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -542,7 +599,7 @@ export function DoorlooptijdenCharts({
       if (!r.marktvergunninghouder) return;
       if (r.vergoeding_status === "In behandeling") return;
       if (afgerondCategorie === "GVS" ? r.categorie !== "GVS" : r.categorie === "GVS") return;
-      if (filterVIGAfgerond && !getMvhSlug(r.marktvergunninghouder)) return;
+      if (filterVIGAfgerond && !isVigLid(r.marktvergunninghouder)) return;
       names.add(getMvhCanonicalName(r.marktvergunninghouder));
     });
     return Array.from(names).sort();
@@ -564,11 +621,11 @@ export function DoorlooptijdenCharts({
   }, [indicaties]);
 
   const afgerondIntraCount = useMemo(() =>
-    new Set(indicaties.filter((r) => r.vergoeding_status !== "In behandeling" && r.categorie !== "GVS" && (!filterVIGAfgerond || !!getMvhSlug(r.marktvergunninghouder ?? ""))).map((r) => r.stofnaam.toLowerCase())).size,
+    new Set(indicaties.filter((r) => r.vergoeding_status !== "In behandeling" && r.categorie !== "GVS" && (!filterVIGAfgerond || isVigLid(r.marktvergunninghouder))).map((r) => dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder))).size,
     [indicaties, filterVIGAfgerond],
   );
   const afgerondGVSCount = useMemo(() =>
-    new Set(indicaties.filter((r) => r.vergoeding_status !== "In behandeling" && r.categorie === "GVS" && (!filterVIGAfgerond || !!getMvhSlug(r.marktvergunninghouder ?? ""))).map((r) => r.stofnaam.toLowerCase())).size,
+    new Set(indicaties.filter((r) => r.vergoeding_status !== "In behandeling" && r.categorie === "GVS" && (!filterVIGAfgerond || isVigLid(r.marktvergunninghouder))).map((r) => dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder))).size,
     [indicaties, filterVIGAfgerond],
   );
 
@@ -602,12 +659,12 @@ export function DoorlooptijdenCharts({
   const groepenPerMiddel = useMemo<GroepRow[]>(() => {
     const map = new Map<string, GroepRow>();
     for (const r of filteredIndicaties) {
-      const key = r.stofnaam.toLowerCase();
+      const key = dtGroepKey(r.stofnaam, r.merknaam, r.marktvergunninghouder);
       const mvhRaw = r.marktvergunninghouder ?? "";
       if (!map.has(key)) {
         map.set(key, {
           stofnaam: r.stofnaam,
-          merknaam: r.merknaam,
+          merknaam: normaliseerMerknaam(r.merknaam),
           mvhDisplay: getMvhCanonicalName(mvhRaw),
           mvhSlug: getMvhSlug(mvhRaw) ?? null,
           indicatiegebieden: [],
@@ -620,6 +677,7 @@ export function DoorlooptijdenCharts({
         });
       }
       const g = map.get(key)!;
+      if (!g.mvhSlug) { const s = getMvhSlug(mvhRaw) ?? null; if (s) g.mvhSlug = s; };
       if (r.indicatiegebied && !g.indicatiegebieden.includes(r.indicatiegebied))
         g.indicatiegebieden.push(r.indicatiegebied);
       if (r.vergoeding_status === "Vergoed")          g.vergoedCount++;
@@ -665,7 +723,7 @@ export function DoorlooptijdenCharts({
 
       {/* ── SECTIE 1: KPI kaarten ───────────────────────────────────────── */}
       <section>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <KpiKaart
             value={kpis.avgWachttijd}
             suffix=" dgn"
@@ -673,11 +731,26 @@ export function DoorlooptijdenCharts({
             sublabel="EU-vergunning → Staatscourant"
           />
           <KpiKaart
-            value={kpis.avgToegang}
+            value={cijfer1DT ?? 0}
             suffix="%"
-            decimals={1}
-            label={`Vergoed in ${maxJaar}`}
-            sublabel="gewogen gem. alle gebieden"
+            label="Afgeronde trajecten"
+            sublabel={`${c1VergDT} van ${c1DefDT} middelen vergoed`}
+            tooltip={
+              <InfoTooltip title="Cijfer 1 — Afgeronde trajecten" side="top" align="center">
+                Op basis van middelen waarvoor het vergoedingstraject is afgerond — vergoed of afgewezen.
+              </InfoTooltip>
+            }
+          />
+          <KpiKaart
+            value={cijfer2DT ?? 0}
+            suffix="%"
+            label="Alle trajecten"
+            sublabel={`${c1VergDT} van ${c2TotDT} middelen vergoed`}
+            tooltip={
+              <InfoTooltip title="Cijfer 2 — Alle trajecten" side="top" align="center">
+                Op basis van alle middelen met een vergoedingstraject — inclusief middelen die nog in behandeling zijn bij ZIN of VWS.
+              </InfoTooltip>
+            }
           />
           <KpiKaart
             value={kpis.afgewezen2024_2025}
@@ -686,9 +759,9 @@ export function DoorlooptijdenCharts({
             sublabel="trajecten met negatief VWS-besluit"
           />
           <KpiKaart
-            value={kpis.aantalLopend}
+            value={kpis.aantalLopendMiddelen}
             label="Lopende trajecten"
-            sublabel={`peildatum ${peildatum}`}
+            sublabel={`${kpis.aantalLopend} indicaties · ${peildatum}`}
           />
           <KpiKaart
             value={kpis.bovenBenchmark}

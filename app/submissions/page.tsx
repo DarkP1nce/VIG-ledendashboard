@@ -91,20 +91,18 @@ export default function SubmissionsPage() {
   return (
     <div>
 
-      <header className="pt-20 max-w-3xl text-center mx-auto">
-        <div className="flex items-center justify-center gap-2">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-vig-orange">
-            Marktoegang
-          </p>
-        </div>
-        <h1 className="font-display mt-5 text-5xl font-semibold tracking-tight text-vig-navy sm:text-6xl sm:leading-[1.05]">
+      <section className="pb-8 pt-12 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vig-navy dark:text-zinc-400">
+          Marktoegang
+        </p>
+        <h1 className="font-display mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight text-vig-orange sm:text-5xl">
           Registraties &amp; dossiers
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">
+        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400">
           Ingediende registratiedossiers bij de FDA en EMA door beursgenoteerde
           VIG-leden — kandidaten in fase IV van de klinische ontwikkeling.
         </p>
-      </header>
+      </section>
 
       <section className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 border-t border-zinc-100 pt-10 sm:grid-cols-3 sm:gap-8">
         <AnimatedStat

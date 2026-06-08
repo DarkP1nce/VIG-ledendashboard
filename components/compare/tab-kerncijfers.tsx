@@ -111,7 +111,7 @@ export function KerncijfersTable({
 
   return (
     <>
-    <div className="mt-6 rounded-2xl border border-zinc-200 bg-white shadow-card">
+    <div className="mt-6 rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
       <div className="overflow-x-auto">
       <table className="min-w-full border-separate border-spacing-0">
         <thead>

@@ -38,6 +38,12 @@ export const VIG_TA_HEX: Record<string, string> = {
   "Dermatologie":                 "#C8785A",
   "Biosimilars":                  "#6A8EA8",
   "Overig":                       "#BEBEBE",
+  // Horizonscan-aligned display names (alias to original colors)
+  "Chronische immuunziekten":        "#003087",
+  "Neurologische aandoeningen":      "#9BC2D2",
+  "Cardiovasculaire aandoeningen":   "#E8683C",
+  "Stofwisseling en endocrinologie": "#E8A0B8",
+  "Longziekten algemeen":            "#5BA3C9",
 };
 
 // ── Geographic region hex colors ─────────────────────────────────────────────
@@ -81,4 +87,10 @@ export const VIG_TA_CHIPS: Record<string, { bg: string; text: string }> = {
   "Dermatologie":                 { bg: "bg-amber-100",   text: "text-amber-800"   },
   "Biosimilars":                  { bg: "bg-slate-100",   text: "text-slate-700"   },
   "Overig":                       { bg: "bg-zinc-100",    text: "text-zinc-600"    },
+  // Horizonscan-aligned display names
+  "Chronische immuunziekten":        { bg: "bg-blue-100",   text: "text-blue-900"   },
+  "Neurologische aandoeningen":      { bg: "bg-sky-100",    text: "text-sky-800"    },
+  "Cardiovasculaire aandoeningen":   { bg: "bg-orange-100", text: "text-orange-800" },
+  "Stofwisseling en endocrinologie": { bg: "bg-pink-100",   text: "text-pink-800"   },
+  "Longziekten algemeen":            { bg: "bg-sky-50",     text: "text-sky-700"    },
 };

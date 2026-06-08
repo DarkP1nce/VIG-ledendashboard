@@ -1,4 +1,4 @@
-export type Currency = "USD" | "CHF" | "DKK" | "JPY" | "EUR" | "SEK";
+export type Currency = "USD" | "CHF" | "DKK" | "JPY" | "EUR" | "SEK" | "GBP";
 
 export interface Company {
   slug: string;
@@ -185,7 +185,7 @@ export const companies: Company[] = [
     fullName: "GSK plc",
     exchange: "NYSE (ADR)",
     country: "United Kingdom",
-    currency: "USD",
+    currency: "GBP",
     headquarters: "London, UK",
     website: "https://www.gsk.com",
     color: "#E58C40",
@@ -203,6 +203,7 @@ export const companies: Company[] = [
     currency: "EUR",
     headquarters: "Boulogne-Billancourt, France",
     website: "https://www.ipsen.com",
+    irUrl: "https://www.ipsen.com/investors/reports-and-accounts/",
     color: "#7A8842",
     tradingViewSymbol: "EPA:IPN",
     logoUrl: "https://www.google.com/s2/favicons?domain=ipsen.com&sz=128",

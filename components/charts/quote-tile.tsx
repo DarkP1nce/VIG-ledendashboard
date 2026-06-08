@@ -16,7 +16,7 @@ export function QuoteTile({ quote, currency }: QuoteTileProps) {
   const { compact, price } = useFmtAmount(currency);
   if (!quote || quote.regularMarketPrice === null) {
     return (
-      <div className="flex h-full flex-col rounded-2xl border bg-white p-6 shadow-card">
+      <div className="flex h-full flex-col rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
           Huidige koers
         </p>
@@ -31,7 +31,7 @@ export function QuoteTile({ quote, currency }: QuoteTileProps) {
   const positive = (change ?? 0) >= 0;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border bg-white p-6 shadow-card">
+    <div className="flex h-full flex-col rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
       <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
         Huidige koers
       </p>

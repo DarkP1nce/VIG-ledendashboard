@@ -14,6 +14,7 @@ import { CurrencyProvider } from "@/lib/currency-context";
 import { GlobalSearchProvider } from "@/components/global-search/global-search-context";
 import { DrugSearchBar } from "@/components/global-search/drug-search-bar";
 import { DrugSlideOver } from "@/components/global-search/drug-slide-over";
+import { Info } from "lucide-react";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -63,24 +64,30 @@ export default function RootLayout({
         <ParallaxBg />
         <header className="sticky top-0 z-40 px-4 pt-3 pb-4 backdrop-blur-sm">
           <div className="mx-auto max-w-7xl">
-            <div className="relative flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-zinc-900/95 dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.04)] dark:ring-white/[0.05]">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center rounded-2xl bg-white/95 px-3 py-2 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-zinc-900/95 dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.04)] dark:ring-white/[0.05]">
               {/* Logo */}
-              <Link href="/overzicht" className="flex shrink-0 items-center">
+              <Link href="/overzicht" className="flex items-center">
                 <img src="/vig-logo.svg" alt="Vereniging Innovatieve Geneesmiddelen" className="h-12 w-auto" />
               </Link>
-              {/* Desktop nav */}
-              <nav className="absolute left-1/2 hidden -translate-x-1/2 sm:block">
+              {/* Desktop nav — altijd gecentreerd */}
+              <nav className="hidden sm:block">
                 <NavMenuBar />
               </nav>
-              {/* Drug search — zichtbaar op grote schermen */}
-              <div className="hidden xl:block xl:w-64 xl:ml-auto">
-                <DrugSearchBar />
-              </div>
-              {/* Controls */}
-              <div className="ml-auto xl:ml-2 flex shrink-0 items-center gap-1.5">
+              {/* Search + controls */}
+              <div className="flex items-center justify-end gap-1.5">
                 <CommandPalette companies={companies} />
                 <ThemeToggle />
                 <MobileNav />
+                <div className="hidden xl:flex xl:items-center xl:gap-1.5">
+                  <DrugSearchBar />
+                  <Link
+                    href="/uitleg"
+                    title="Begrippen & uitleg"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-400 transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:text-vig-navy hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500 dark:hover:text-zinc-200"
+                  >
+                    <Info className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

@@ -38,6 +38,9 @@ next-env.d.ts
 # claude code local state
 .claude/
 
+# script-output — gegenereerde data, niet in repo
+scripts/output/
+
 # editor swap files
 *.swp
 *.swo

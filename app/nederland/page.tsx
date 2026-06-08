@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { getTrialStats, getFilterOptions, getIndustrieJaarFaseData, getVigStudyData, getVigLidJaarFaseData, INDICATIE_ORDER } from "@/lib/trials";
+import { Suspense } from "react";
+import { getTrialStats, getFilterOptions, getIndustrieJaarFaseData, getVigStudyData, getVigLidJaarFaseData, getTopInstellingen, getKwartaalTrend, getStedentDistributie, INDICATIE_ORDER } from "@/lib/trials";
 import { TrialsBrowser } from "@/components/nederland/trials-browser";
-import { OncologieIndustrieChart } from "@/components/nederland/oncologie-industrie-chart";
-import { VigLidJaarChart } from "@/components/nederland/vig-lid-jaar-chart";
-import { NederlandIllustration } from "@/components/nederland/nederland-illustration";
+import { StudiesVerkennerChart } from "@/components/nederland/studies-verkenner-chart";
+import { TopInstellingenChart } from "@/components/nederland/top-instellingen-chart";
+import { KwartaalTrendChart } from "@/components/nederland/kwartaal-trend-chart";
+import { NlStedenKaart } from "@/components/nederland/nl-steden-kaart";
 import { AnimatedStat } from "@/components/animated-stat";
 import { VIG_TA_HEX } from "@/lib/vig-colors";
 
@@ -28,12 +30,15 @@ const INDICATIE_HEX: Record<string, string> = {
 };
 
 export default async function NederlandPage() {
-  const [stats, filterOptions, industrieData, vigStudyData, vigLidData] = await Promise.all([
+  const [stats, filterOptions, industrieData, vigStudyData, vigLidData, topInstellingen, kwartaalTrend, stedenData] = await Promise.all([
     getTrialStats(),
     getFilterOptions(),
     getIndustrieJaarFaseData(),
     getVigStudyData(),
     getVigLidJaarFaseData(),
+    getTopInstellingen(),
+    getKwartaalTrend(),
+    getStedentDistributie(),
   ]);
   const { count: vigCount } = vigStudyData;
 
@@ -91,10 +96,8 @@ export default async function NederlandPage() {
         </div>
       </div>
 
-      {/* ── Illustratie ──────────────────────────────────────────────────── */}
-      <section className="mt-6">
-        <NederlandIllustration />
-      </section>
+      {/* ── Kwartaal trendlijn ───────────────────────────────────────────── */}
+      <KwartaalTrendChart data={kwartaalTrend} />
 
       {/* ── Indicatiegebieden ────────────────────────────────────────────── */}
       <div className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none dark:border-white/5 dark:bg-zinc-900/60">
@@ -127,23 +130,28 @@ export default async function NederlandPage() {
         </div>
       </div>
 
-      {/* ── Industrie per jaar ───────────────────────────────────────────── */}
-      <OncologieIndustrieChart allData={industrieData} />
+      {/* ── Industrie per jaar / per VIG-lid ─────────────────────────────── */}
+      <StudiesVerkennerChart industrieData={industrieData} vigLidData={vigLidData} />
 
-      {/* ── Studies per VIG-lid ──────────────────────────────────────────── */}
-      <VigLidJaarChart allData={vigLidData} />
+      {/* ── Top instellingen + kaart ─────────────────────────────────────── */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TopInstellingenChart data={topInstellingen} />
+        <NlStedenKaart data={stedenData} />
+      </div>
 
       {/* ── Studies-tabel ────────────────────────────────────────────────── */}
       <div className="mt-8">
         <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-400">
           Alle studies
         </h2>
-        <TrialsBrowser
-          initialStatussen={filterOptions.statussen}
-          initialSponsorTypes={filterOptions.sponsorTypes}
-          initialFasen={filterOptions.fasen}
-          initialZiekenhuizen={filterOptions.ziekenhuizen}
-        />
+        <Suspense>
+          <TrialsBrowser
+            initialStatussen={filterOptions.statussen}
+            initialSponsorTypes={filterOptions.sponsorTypes}
+            initialFasen={filterOptions.fasen}
+            initialZiekenhuizen={filterOptions.ziekenhuizen}
+          />
+        </Suspense>
       </div>
 
       {/* ── Bronvermelding ───────────────────────────────────────────────── */}

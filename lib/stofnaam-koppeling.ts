@@ -118,6 +118,39 @@ export async function zoekStudiesVanFabrikant(
     .slice(0, 5);
 }
 
+// ── Doorlooptijden stats per domein (voor beschikbaarheidschatting) ───────────
+
+export interface DoorlooptijdenStats {
+  domein:       string;
+  n:            number;
+  gem_dagen:    number;
+  stddev_dagen: number;
+}
+
+export async function getDoorlooptijdenStats(domein: string): Promise<DoorlooptijdenStats | null> {
+  const { DOMEIN_DOORLOOPTIJDEN_INDICATIE } = await import("./domein");
+  const indicatie = DOMEIN_DOORLOOPTIJDEN_INDICATIE[domein];
+  if (!indicatie) return null;
+
+  const { data } = await supabase
+    .from("doorlooptijden_indicaties")
+    .select("wachttijd_vig_dagen")
+    .eq("indicatiegebied", indicatie)
+    .not("wachttijd_vig_dagen", "is", null);
+
+  const vals = (data ?? [])
+    .map((r: Record<string, unknown>) => r.wachttijd_vig_dagen as number)
+    .filter((v) => v > 30);
+
+  if (vals.length < 3) return null;
+
+  const n    = vals.length;
+  const mean = vals.reduce((s, v) => s + v, 0) / n;
+  const std  = Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / n);
+
+  return { domein, n, gem_dagen: Math.round(mean), stddev_dagen: Math.round(std) };
+}
+
 // ── Vergoedingsdata ophalen uit doorlooptijden tabellen ───────────────────────
 
 export async function getVergoedingsData(stofnaam: string): Promise<VergoedingsData> {

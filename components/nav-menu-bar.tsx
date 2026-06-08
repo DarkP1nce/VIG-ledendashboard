@@ -147,18 +147,17 @@ export function NavMenuBar() {
                 {/* Front face */}
                 <motion.div
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 relative z-10 rounded-xl text-sm font-semibold select-none",
+                    "flex items-center gap-1 px-2.5 py-1 relative z-10 rounded-xl text-xs font-semibold select-none",
                     isActive ? "text-white" : "text-vig-navy/60 dark:text-zinc-400",
                   )}
                   variants={itemVariants}
                   transition={sharedTransition}
                   style={{ transformStyle: "preserve-3d", transformOrigin: "center bottom" }}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   {item.label}
                   {item.dropdown && (
                     <ChevronDown className={cn(
-                      "h-3 w-3 shrink-0 transition-transform duration-200",
+                      "h-2.5 w-2.5 shrink-0 transition-transform duration-200",
                       isOpen && "rotate-180",
                     )} />
                   )}
@@ -167,7 +166,7 @@ export function NavMenuBar() {
                 {/* Back face */}
                 <motion.div
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 absolute inset-0 z-10 rounded-xl text-sm font-semibold select-none",
+                    "flex items-center gap-1 px-2.5 py-1 absolute inset-0 z-10 rounded-xl text-xs font-semibold select-none",
                     isActive ? "text-white" : "text-vig-navy dark:text-zinc-100",
                   )}
                   variants={backVariants}
@@ -178,10 +177,9 @@ export function NavMenuBar() {
                     rotateX:         90,
                   }}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   {item.label}
                   {item.dropdown && (
-                    <ChevronDown className="h-3 w-3 shrink-0" />
+                    <ChevronDown className="h-2.5 w-2.5 shrink-0" />
                   )}
                 </motion.div>
               </motion.div>

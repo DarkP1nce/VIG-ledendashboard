@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Database, Microscope, FlaskConical, Globe, BarChart3 } from "lucide-react";
+import { ArrowRight, TrendingUp, Database, Microscope, FlaskConical, Globe, BarChart3, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GRADIENTS = {
@@ -9,6 +9,7 @@ const GRADIENTS = {
   orange: "from-orange-50 via-orange-50 to-amber-100/80",
   purple: "from-purple-50 via-purple-50 to-violet-100/80",
   green:  "from-emerald-50 via-emerald-50 to-teal-100/80",
+  rose:   "from-rose-50 via-rose-50 to-pink-100/80",
 } as const;
 
 const ICON_COLORS = {
@@ -16,6 +17,7 @@ const ICON_COLORS = {
   orange: "text-orange-200",
   purple: "text-purple-200",
   green:  "text-emerald-200",
+  rose:   "text-rose-200",
 } as const;
 
 const ICONS = {
@@ -25,6 +27,7 @@ const ICONS = {
   flask:      FlaskConical,
   globe:      Globe,
   bar:        BarChart3,
+  sun:        Sun,
 } as const;
 
 export type GradientCardIcon = keyof typeof ICONS;

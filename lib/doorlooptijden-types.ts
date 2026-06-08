@@ -1,0 +1,84 @@
+export type TrendRow = {
+  id: number;
+  besluit_jaar: number;
+  indicatiegebied: string;
+  aantal_besluiten: number;
+  vergoed_count: number;
+  afgewezen_count: number;
+  in_behandeling_count: number;
+  afwijzingsratio_pct: number | null;
+  toegankelijkheidsratio_pct: number | null;
+  gem_wachttijd_vig_dagen: number | null;
+  gem_fase1_indiening_dagen: number | null;
+  gem_fase2_beoordeling_dagen: number | null;
+  gem_fase3_onderhandeling_dagen: number | null;
+};
+
+export type LopendRow = {
+  id: number;
+  stofnaam: string;
+  merknaam: string | null;
+  marktvergunninghouder: string | null;
+  categorie: string | null;
+  indicatiegebied: string | null;
+  indicatie_verkort: string | null;
+  huidige_status: string | null;
+  datum_eu_handelsvergunning: string | null;
+  datum_sluisplaatsing: string | null;
+  datum_dossier_compleet: string | null;
+  datum_pakketadvies: string | null;
+  wachttijd_tot_vandaag_dagen: number | null;
+  wachttijd_in_sluis_dagen: number | null;
+  wachttijd_bij_zin_dagen: number | null;
+  wachttijd_bij_vws_dagen: number | null;
+  benchmark_indicatiegebied_dagen: number | null;
+  boven_benchmark: boolean | null;
+  verschil_met_benchmark_dagen: number | null;
+  peildatum: string | null;
+};
+
+export type MiddelenRow = {
+  id: number;
+  stofnaam: string;
+  merknaam: string | null;
+  marktvergunninghouder: string | null;
+  categorie: string | null;
+  aantal_indicaties: number;
+  vergoed_count: number;
+  afgewezen_count: number;
+  in_behandeling_count: number;
+  vergoedingsratio_pct: number | null;
+  gem_wachttijd_vig_dagen: number | null;
+  gem_beoordeling_dagen: number | null;
+  gem_onderhandeling_dagen: number | null;
+  vroegste_vws_besluit: string | null;
+  indicatiegebieden: string[];
+};
+
+export type IndicatieRow = {
+  id: number;
+  stofnaam: string;
+  merknaam: string | null;
+  marktvergunninghouder: string | null;
+  categorie: string | null;
+  route: string | null;
+  indicatiegebied: string | null;
+  indicatie_verkort: string | null;
+  indicatie_volledig: string | null;
+  vergoeding_status: string | null;
+  einddatum_arrangement: string | null;
+  uitgesloten_criterium: string | null;
+  datum_chmp_opinie: string | null;
+  datum_eu_handelsvergunning: string | null;
+  datum_sluisplaatsing: string | null;
+  datum_dossier_compleet: string | null;
+  datum_uitvoeringstoets: string | null;
+  datum_pakketadvies: string | null;
+  datum_publicatie_staatscourant: string | null;
+  wachttijd_vig_dagen: number | null;
+  doorlooptijd_indiening_dagen: number | null;
+  doorlooptijd_beoordeling_dagen: number | null;
+  doorlooptijd_onderhandeling_dagen: number | null;
+  doorlooptijd_totaal_dagen: number | null;
+  besluit_jaar: number | null;
+};

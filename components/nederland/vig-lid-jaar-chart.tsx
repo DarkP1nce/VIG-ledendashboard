@@ -134,7 +134,7 @@ export function VigLidJaarChart({ allData }: { allData: VigLidChartData }) {
             Studies per VIG-lid · per jaar
           </p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Nieuwe studies per startjaar (2020–2025), uitgesplitst naar fase
+            Nieuwe studies per startjaar (2020–{new Date().getFullYear()}), uitgesplitst naar fase
             {totaal > 0 && (
               <span className="ml-2 text-xs font-semibold text-vig-navy dark:text-zinc-200">
                 — {totaal} totaal

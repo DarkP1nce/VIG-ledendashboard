@@ -7,9 +7,7 @@ import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HorizonscanGroep } from "@/lib/horizonscan";
 import { SLUIS_KLEUREN, SLUIS_VOLGORDE } from "@/lib/horizonscan";
-import { companies } from "@/data/companies";
-import type { Company } from "@/data/companies";
-import { VIG_SPONSOR_SEARCH } from "@/lib/trials";
+import { getVigCompany } from "@/lib/vig-leden";
 import { CompanyMonogram } from "@/components/company-monogram";
 
 const PAGE_SIZE = 15;
@@ -24,18 +22,6 @@ const SLUIS_CHIP: Record<string, string> = {
 const SLUIS_PRIORITEIT: Record<string, number> = {
   "Sluiskandidaat": 1, "Opgenomen in de sluis": 2, "Uit de sluis": 3, "Afgewezen": 4,
 };
-
-// ── VIG-lid matchen op fabrikant ─────────────────────────────────────────────
-
-function getVigCompany(fabrikant: string | null): Company | null {
-  if (!fabrikant) return null;
-  const lower = fabrikant.toLowerCase();
-  for (const c of companies) {
-    const terms = (VIG_SPONSOR_SEARCH[c.shortName] ?? [c.shortName]).map((t) => t.toLowerCase());
-    if (terms.some((t) => lower.includes(t))) return c;
-  }
-  return null;
-}
 
 function FabrikantCell({ fabrikant }: { fabrikant: string | null }) {
   if (!fabrikant) return <span className="text-zinc-300 dark:text-zinc-700">—</span>;

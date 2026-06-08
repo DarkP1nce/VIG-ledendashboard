@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bar,
   BarChart,
@@ -17,7 +18,7 @@ import dynamic from "next/dynamic";
 
 import { type CompanyAnnualData } from "@/components/compare/indexed-revenue-chart";
 import * as Popover from "@radix-ui/react-popover";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { CsvExportButton } from "@/components/csv-export-button";
 import type { Company } from "@/data/companies";
 import { getHqGroup, type HqGroup } from "@/data/companies";
@@ -28,6 +29,7 @@ import type { CompanyQuote, PricePoint } from "@/lib/yahoo";
 import { formatCurrencyCompact } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { pickLatestAndPrior } from "./compare-utils";
+import type { MiddelenRow } from "@/lib/doorlooptijden-types";
 
 const IndexedPriceChart = dynamic(
   () => import("./indexed-price-chart").then((m) => ({ default: m.IndexedPriceChart })),
@@ -54,14 +56,31 @@ const RegioComparisonView = dynamic(
   { ssr: false },
 );
 
-type CompareTab = "overzicht" | "kerncijfers" | "pijplijn" | "herkomst" | "afzetmarkten";
+const MiddelenView = dynamic(
+  () => import("./tab-middelen").then((m) => ({ default: m.MiddelenView })),
+  { ssr: false },
+);
+
+const MarktoegangtTab = dynamic(
+  () => import("./tab-marktoegang").then((m) => ({ default: m.MarktoegangtTab })),
+  { ssr: false },
+);
+
+const RdPctLineChart = dynamic(
+  () => import("./tab-rd-pct").then((m) => ({ default: m.RdPctLineChart })),
+  { ssr: false },
+);
+
+type CompareTab = "overzicht" | "kerncijfers" | "middelen" | "pijplijn" | "herkomst" | "afzetmarkten" | "marktoegang";
 
 const TABS: { id: CompareTab; label: string }[] = [
   { id: "overzicht",     label: "Omzetprestaties" },
   { id: "kerncijfers",   label: "Kerncijfers" },
+  { id: "middelen",      label: "Middelen" },
   { id: "pijplijn",      label: "Pijplijn" },
   { id: "herkomst",      label: "Herkomst" },
   { id: "afzetmarkten",  label: "Afzetmarkten" },
+  { id: "marktoegang",   label: "Marktoegang" },
 ];
 
 const HQ_GROUPS: { id: HqGroup; label: string }[] = [
@@ -78,6 +97,7 @@ interface ComparisonViewProps {
   pricesByTicker: Record<string, PricePoint[]>;
   segmentsByTicker: Record<string, YearlySegments[]>;
   rdByTicker: Record<string, { absolute: number | null; pct: number | null }>;
+  middelen: MiddelenRow[];
 }
 
 export function ComparisonView({
@@ -87,8 +107,40 @@ export function ComparisonView({
   pricesByTicker,
   segmentsByTicker,
   rdByTicker,
+  middelen,
 }: ComparisonViewProps) {
   const [activeTab, setActiveTab] = useState<CompareTab>("overzicht");
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [yearDir, setYearDir] = useState(0);
+  const swipeStartX = useRef<number | null>(null);
+
+  const availableYears = useMemo(() => {
+    const yearsSet = new Set<number>();
+    for (const annual of Object.values(annualByTicker)) {
+      for (const point of annual) {
+        if (point.revenue != null) {
+          const y = new Date(point.endDate).getUTCFullYear();
+          if (y >= 2020) yearsSet.add(y);
+        }
+      }
+    }
+    return [...yearsSet].sort((a, b) => a - b);
+  }, [annualByTicker]);
+
+  const effectiveYear = selectedYear ?? availableYears[availableYears.length - 1] ?? new Date().getFullYear() - 1;
+
+  function goToYear(year: number) {
+    setYearDir(year > effectiveYear ? 1 : -1);
+    setSelectedYear(year);
+  }
+  function goPrevYear() {
+    const idx = availableYears.indexOf(effectiveYear);
+    if (idx > 0) goToYear(availableYears[idx - 1]);
+  }
+  function goNextYear() {
+    const idx = availableYears.indexOf(effectiveYear);
+    if (idx < availableYears.length - 1) goToYear(availableYears[idx + 1]);
+  }
 
   const [selected, setSelected] = useState<Set<string>>(
     new Set(companies.map((c) => c.ticker)),
@@ -296,30 +348,66 @@ export function ComparisonView({
 
       {/* Tab: Overzicht */}
       {activeTab === "overzicht" && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border bg-white p-6 shadow-card">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              Omzet meest recente boekjaar
-            </h2>
-            <p className="mt-1 text-sm text-zinc-500">
-              Wie is het grootst? Gesorteerd op omzet, omgerekend naar de geselecteerde valuta.
-            </p>
-            <div className="mt-6">
-              <RevenueBarChart companies={selectedCompanies} annualByTicker={annualByTicker} />
-            </div>
-          </section>
+        <div
+          className="mt-6"
+          onPointerDown={(e) => { swipeStartX.current = e.clientX; }}
+          onPointerUp={(e) => {
+            if (swipeStartX.current === null) return;
+            const delta = e.clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (delta > 50) goPrevYear();
+            else if (delta < -50) goNextYear();
+          }}
+          onPointerCancel={() => { swipeStartX.current = null; }}
+        >
+          {availableYears.length > 1 && (
+            <YearNavigator
+              years={availableYears}
+              current={effectiveYear}
+              onPrev={goPrevYear}
+              onNext={goNextYear}
+            />
+          )}
+          <AnimatePresence mode="wait" custom={yearDir}>
+            <motion.div
+              key={effectiveYear}
+              custom={yearDir}
+              variants={{
+                enter: (d: number) => ({ opacity: 0, x: d * 12 }),
+                center: { opacity: 1, x: 0 },
+                exit: (d: number) => ({ opacity: 0, x: -(d * 12) }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2"
+            >
+              <section className="rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
+                <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  Omzet boekjaar {effectiveYear}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Wie is het grootst? Gesorteerd op omzet, omgerekend naar de geselecteerde valuta.
+                </p>
+                <div className="mt-6">
+                  <RevenueBarChart companies={selectedCompanies} annualByTicker={annualByTicker} year={effectiveYear} />
+                </div>
+              </section>
 
-          <section className="rounded-2xl border bg-white p-6 shadow-card">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              Omzetgroei t.o.v. vorig jaar
-            </h2>
-            <p className="mt-1 text-sm text-zinc-500">
-              Wie groeide het hardst? Procentuele omzetverandering laatste boekjaar.
-            </p>
-            <div className="mt-6">
-              <GrowthBarChart companies={selectedCompanies} annualByTicker={annualByTicker} />
-            </div>
-          </section>
+              <section className="rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
+                <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  Omzetgroei {effectiveYear} vs. {effectiveYear - 1}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Wie groeide het hardst? Procentuele omzetverandering t.o.v. vorig boekjaar.
+                </p>
+                <div className="mt-6">
+                  <GrowthBarChart companies={selectedCompanies} annualByTicker={annualByTicker} year={effectiveYear} />
+                </div>
+              </section>
+            </motion.div>
+          </AnimatePresence>
         </div>
       )}
 
@@ -332,7 +420,7 @@ export function ComparisonView({
             quoteByTicker={quoteByTicker}
             rdByTicker={rdByTicker}
           />
-          <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
+          <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
             <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
               Koersprestatie vergeleken
             </h2>
@@ -343,7 +431,27 @@ export function ComparisonView({
               <IndexedPriceChart companies={selectedCompanies} pricesByTicker={pricesByTicker} />
             </div>
           </section>
+
+          <section className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
+            <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+              R&D als % van omzet
+            </h2>
+            <p className="mt-1 text-sm text-zinc-500">
+              Hoeveel investeren bedrijven in onderzoek ten opzichte van hun omzet?
+            </p>
+            <div className="mt-4">
+              <RdPctLineChart companies={selectedCompanies} annualByTicker={annualByTicker} />
+            </div>
+          </section>
         </>
+      )}
+
+      {/* Tab: Middelen */}
+      {activeTab === "middelen" && (
+        <MiddelenView
+          companies={selectedCompanies}
+          segmentsByTicker={segmentsByTicker}
+        />
       )}
 
       {/* Tab: Pijplijn */}
@@ -369,39 +477,150 @@ export function ComparisonView({
           segmentsByTicker={segmentsByTicker}
         />
       )}
+
+      {/* Tab: Marktoegang */}
+      {activeTab === "marktoegang" && (
+        <MarktoegangtTab
+          companies={companies}
+          selected={selected}
+          middelen={middelen}
+        />
+      )}
     </div>
   );
+}
+
+function YearNavigator({
+  years,
+  current,
+  onPrev,
+  onNext,
+}: {
+  years: number[];
+  current: number;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const idx = years.indexOf(current);
+  return (
+    <div className="flex items-center justify-center gap-2">
+      <button
+        type="button"
+        onClick={onPrev}
+        disabled={idx <= 0}
+        className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-vig-navy disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      <span className="w-12 text-center text-sm font-semibold tabular-nums text-vig-navy">
+        {current}
+      </span>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={idx >= years.length - 1}
+        className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-vig-navy disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function makeLogoTick(
+  data: Array<{ ticker: string; shortName: string; logoUrl?: string; slug: string }>,
+  onNavigate?: (slug: string) => void,
+) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return function LogoTick({ x, y, payload }: any) {
+    const item = data.find((d) => d.shortName === payload.value);
+    if (!item) return null;
+    const hasLogo = !!item.logoUrl;
+    const safeId = item.ticker.replace(/[^a-zA-Z0-9]/g, "-");
+    const maxChars = 19;
+    const label = item.shortName.length > maxChars
+      ? item.shortName.slice(0, maxChars - 1) + "…"
+      : item.shortName;
+    return (
+      <g
+        transform={`translate(${x},${y})`}
+        onClick={onNavigate ? () => onNavigate(item.slug) : undefined}
+        style={{ cursor: onNavigate ? "pointer" : "default" }}
+      >
+        {hasLogo && (
+          <>
+            <defs>
+              <clipPath id={`logo-${safeId}`}>
+                <rect x={-156} y={-10} width={20} height={20} rx={3} />
+              </clipPath>
+            </defs>
+            <image
+              href={item.logoUrl}
+              x={-156} y={-10}
+              width={20} height={20}
+              clipPath={`url(#logo-${safeId})`}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </>
+        )}
+        <text
+          x={hasLogo ? -132 : -156}
+          y={4}
+          fill="#374151"
+          fontSize={12}
+          textAnchor="start"
+        >
+          {label}
+        </text>
+      </g>
+    );
+  };
 }
 
 function RevenueBarChart({
   companies,
   annualByTicker,
+  year,
 }: {
   companies: Company[];
   annualByTicker: Record<string, CompanyAnnualData["data"]>;
+  year: number;
 }) {
   const { displayCurrency } = useDisplayCurrency();
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
   useEffect(() => setMounted(true), []);
 
-  // "Origineel" is niet vergelijkbaar over valuta's heen — val terug op EUR
   const effectiveCurrency = displayCurrency === "original" ? "EUR" : displayCurrency;
   const showEurFallbackNote = displayCurrency === "original";
 
   const data = useMemo(() => {
     return companies
       .map((c) => {
-        const { latest } = pickLatestAndPrior(annualByTicker[c.ticker] ?? []);
-        if (latest == null) return null;
-        const disp = convertAmount(latest, c.currency, effectiveCurrency);
-        return { ticker: c.ticker, shortName: c.shortName, value: disp.amount, currency: disp.currency };
+        const annual = annualByTicker[c.ticker] ?? [];
+        const row = annual.find((p) => p.revenue != null && new Date(p.endDate).getUTCFullYear() === year);
+        if (!row || row.revenue == null) return null;
+        const disp = convertAmount(row.revenue, c.currency, effectiveCurrency);
+        return {
+          ticker: c.ticker,
+          shortName: c.shortName,
+          slug: c.slug,
+          logoUrl: c.logoUrl ?? undefined,
+          value: disp.amount,
+          currency: disp.currency,
+        };
       })
       .filter((d): d is NonNullable<typeof d> => d !== null)
       .sort((a, b) => b.value - a.value);
-  }, [companies, annualByTicker, effectiveCurrency]);
+  }, [companies, annualByTicker, effectiveCurrency, year]);
 
   const currency = data[0]?.currency ?? "EUR";
   const chartHeight = Math.max(260, data.length * 34);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const LogoTick = useMemo(
+    () => makeLogoTick(data, (slug) => router.push(`/company/${slug}`)),
+    [data, router],
+  );
 
   if (!mounted || data.length === 0) return <div style={{ height: chartHeight }} />;
 
@@ -409,7 +628,7 @@ function RevenueBarChart({
     <div>
       <div style={{ height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 0, right: 72, left: 0, bottom: 0 }}>
+          <BarChart data={data} layout="vertical" margin={{ top: 0, right: 72, left: 20, bottom: 0 }}>
             <CartesianGrid stroke="#f1f5f9" horizontal={false} />
             <XAxis
               type="number"
@@ -423,8 +642,8 @@ function RevenueBarChart({
               dataKey="shortName"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#374151", fontSize: 12 }}
-              width={108}
+              tick={<LogoTick />}
+              width={160}
             />
             <Tooltip
               cursor={{ fill: "#f4f4f5" }}
@@ -439,7 +658,25 @@ function RevenueBarChart({
                 );
               }}
             />
-            <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={22} fill="#0B2E4A">
+            <Bar
+              dataKey="value"
+              radius={[0, 4, 4, 0]}
+              maxBarSize={22}
+              style={{ cursor: "pointer" }}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              onClick={(d: any) => router.push(`/company/${d.slug}`)}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              onMouseEnter={(_: any, index: number) => setActiveIndex(index)}
+              onMouseLeave={() => setActiveIndex(null)}
+            >
+              {data.map((entry, i) => (
+                <Cell
+                  key={entry.ticker}
+                  fill="#0B2E4A"
+                  opacity={activeIndex !== null && activeIndex !== i ? 0.35 : 1}
+                  style={{ transition: "opacity 150ms ease-out" }}
+                />
+              ))}
               <LabelList
                 dataKey="value"
                 position="right"
@@ -462,33 +699,49 @@ function RevenueBarChart({
 function GrowthBarChart({
   companies,
   annualByTicker,
+  year,
 }: {
   companies: Company[];
   annualByTicker: Record<string, CompanyAnnualData["data"]>;
+  year: number;
 }) {
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
   useEffect(() => setMounted(true), []);
 
   const data = useMemo(() => {
     return companies
       .map((c) => {
-        const { latest, prior } = pickLatestAndPrior(annualByTicker[c.ticker] ?? []);
-        if (latest == null || prior == null || prior === 0) return null;
-        const growth = ((latest - prior) / prior) * 100;
-        return { ticker: c.ticker, shortName: c.shortName, growth };
+        const annual = annualByTicker[c.ticker] ?? [];
+        const current = annual.find((p) => p.revenue != null && new Date(p.endDate).getUTCFullYear() === year);
+        const prior = annual.find((p) => p.revenue != null && new Date(p.endDate).getUTCFullYear() === year - 1);
+        if (!current?.revenue || !prior?.revenue || prior.revenue === 0) return null;
+        const growth = ((current.revenue - prior.revenue) / prior.revenue) * 100;
+        return {
+          ticker: c.ticker,
+          shortName: c.shortName,
+          slug: c.slug,
+          logoUrl: c.logoUrl ?? undefined,
+          growth,
+        };
       })
       .filter((d): d is NonNullable<typeof d> => d !== null)
       .sort((a, b) => b.growth - a.growth);
-  }, [companies, annualByTicker]);
+  }, [companies, annualByTicker, year]);
 
   const chartHeight = Math.max(260, data.length * 34);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const LogoTick = useMemo(
+    () => makeLogoTick(data, (slug) => router.push(`/company/${slug}`)),
+    [data, router],
+  );
 
   if (!mounted || data.length === 0) return <div style={{ height: chartHeight }} />;
 
   return (
     <div style={{ height: chartHeight }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 64, left: 0, bottom: 0 }}>
+        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 64, left: 20, bottom: 0 }}>
           <CartesianGrid stroke="#f1f5f9" horizontal={false} />
           <XAxis
             type="number"
@@ -502,8 +755,8 @@ function GrowthBarChart({
             dataKey="shortName"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#374151", fontSize: 12 }}
-            width={108}
+            tick={<LogoTick />}
+            width={172}
           />
           <Tooltip
             cursor={{ fill: "#f4f4f5" }}
@@ -521,9 +774,24 @@ function GrowthBarChart({
               );
             }}
           />
-          <Bar dataKey="growth" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            {data.map((entry) => (
-              <Cell key={entry.ticker} fill={entry.growth >= 0 ? "#10b981" : "#f43f5e"} />
+          <Bar
+            dataKey="growth"
+            radius={[0, 4, 4, 0]}
+            maxBarSize={22}
+            style={{ cursor: "pointer" }}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            onClick={(d: any) => router.push(`/company/${d.slug}`)}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            onMouseEnter={(_: any, index: number) => setActiveIndex(index)}
+            onMouseLeave={() => setActiveIndex(null)}
+          >
+            {data.map((entry, i) => (
+              <Cell
+                key={entry.ticker}
+                fill={entry.growth >= 0 ? "#10b981" : "#f43f5e"}
+                opacity={activeIndex !== null && activeIndex !== i ? 0.35 : 1}
+                style={{ transition: "opacity 150ms ease-out" }}
+              />
             ))}
             <LabelList
               dataKey="growth"

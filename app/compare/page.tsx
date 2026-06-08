@@ -8,16 +8,19 @@ import {
   getSegmentsForTicker,
   type YearlySegments,
 } from "@/data/segments";
+import { supabase } from "@/lib/supabase";
 import { getHistoricalPrices5y, getIncomeStatementAnnual, getQuote } from "@/lib/yahoo";
 import type { CompanyQuote, PricePoint } from "@/lib/yahoo";
 import { toUsdEquivalent, TO_USD } from "@/lib/fx";
+import { REVENUE_SUPPLEMENT } from "@/data/revenue-supplement";
+import type { MiddelenRow } from "@/lib/doorlooptijden-types";
 
 
 export const revalidate = 43200;
 
 export default async function ComparePage() {
-  const results = await Promise.all(
-    companies.map(async (c) => {
+  const [results, middelenResult] = await Promise.all([
+    Promise.all(companies.map(async (c) => {
       const [annual, quote, prices] = await Promise.all([
         getIncomeStatementAnnual(c.ticker),
         getQuote(c.ticker),
@@ -29,7 +32,24 @@ export default async function ComparePage() {
         netIncome: p.netIncome,
         grossProfit: p.grossProfit,
         operatingIncome: p.operatingIncome,
+        researchAndDevelopment: p.researchAndDevelopment,
       }));
+
+      // Fill in years Yahoo Finance doesn't return with static annual-report data.
+      // Only treat a year as "covered" when Yahoo actually has a non-null revenue
+      // for it — null-revenue stubs would otherwise block the supplement.
+      const existingYears = new Set(
+        annualPoints
+          .filter((p) => p.revenue != null)
+          .map((p) => new Date(p.endDate).getUTCFullYear()),
+      );
+      for (const pt of REVENUE_SUPPLEMENT.filter((s) => s.ticker === c.ticker)) {
+        const yr = new Date(pt.endDate).getUTCFullYear();
+        if (!existingYears.has(yr)) {
+          annualPoints.push({ endDate: pt.endDate, revenue: pt.revenue, netIncome: null, grossProfit: null, operatingIncome: null, researchAndDevelopment: null });
+          existingYears.add(yr);
+        }
+      }
       const latestAnnual = [...annual]
         .filter((p) => p.revenue !== null)
         .sort((a, b) => b.endDate.localeCompare(a.endDate))[0] ?? null;
@@ -41,8 +61,9 @@ export default async function ComparePage() {
         rdAbsolute: latestAnnual?.researchAndDevelopment ?? null,
         rdRevenue: latestAnnual?.revenue ?? null,
       };
-    }),
-  );
+    })),
+    supabase.from("doorlooptijden_middelen").select("*").then((r) => (r.data ?? []) as MiddelenRow[]),
+  ]);
 
   const annualByTicker: Record<string, CompanyAnnualPoint[]> = {};
   const quoteByTicker: Record<string, CompanyQuote | null> = {};
@@ -165,6 +186,7 @@ export default async function ComparePage() {
           pricesByTicker={pricesByTicker}
           segmentsByTicker={segmentsByTicker}
           rdByTicker={rdByTicker}
+          middelen={middelenResult}
         />
       </div>
 

@@ -79,7 +79,8 @@ function aggregeerAlle(allData: IndustrieChartData) {
 
 export function OncologieIndustrieChart({ allData }: { allData: IndustrieChartData }) {
   const [indicatie, setIndicatie] = useState(ALL_KEY);
-  const data = indicatie === ALL_KEY ? aggregeerAlle(allData) : (allData[indicatie] ?? []);
+  const data   = indicatie === ALL_KEY ? aggregeerAlle(allData) : (allData[indicatie] ?? []);
+  const totaal = data.reduce((sum, d) => sum + FASEN.reduce((s, f) => s + ((d as Record<string, number>)[f] ?? 0), 0), 0);
 
   return (
     <div className="mt-6 rounded-2xl border bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none dark:border-white/5 dark:bg-zinc-900/60">
@@ -89,7 +90,12 @@ export function OncologieIndustrieChart({ allData }: { allData: IndustrieChartDa
             Industrie-gesponsord · per indicatie
           </p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Nieuwe studies per startjaar (2020–2025), uitgesplitst naar fase
+            Nieuwe studies per startjaar (2020–{new Date().getFullYear()}), uitgesplitst naar fase
+            {totaal > 0 && (
+              <span className="ml-2 text-xs font-semibold text-vig-navy dark:text-zinc-200">
+                — {totaal} totaal
+              </span>
+            )}
           </p>
         </div>
         <select

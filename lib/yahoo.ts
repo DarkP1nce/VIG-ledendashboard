@@ -4,7 +4,6 @@ import { unstable_cache } from "next/cache";
 const yahooFinance = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
 const TWELVE_HOURS = 60 * 60 * 12;
-const FIVE_YEARS_MS = 5 * 365 * 24 * 60 * 60 * 1000;
 
 export interface CompanyQuote {
   symbol: string;
@@ -76,12 +75,42 @@ async function fetchQuote(ticker: string): Promise<CompanyQuote | null> {
   }
 }
 
+async function fetchIncomeStatementFromSummary(ticker: string): Promise<IncomeStatementPeriod[]> {
+  try {
+    const summary = await yahooFinance.quoteSummary(
+      ticker,
+      { modules: ["incomeStatementHistory"] },
+      { validateResult: false },
+    );
+    const raw = (summary as Record<string, unknown>).incomeStatementHistory as
+      | { incomeStatementHistory?: Array<Record<string, unknown>> }
+      | undefined;
+    const items = raw?.incomeStatementHistory ?? [];
+    return items
+      .map((item) => ({
+        endDate: isoDate(item.endDate),
+        revenue: n(item.totalRevenue),
+        costOfRevenue: n(item.costOfRevenue),
+        grossProfit: n(item.grossProfit),
+        operatingIncome: n(item.operatingIncome),
+        netIncome: n(item.netIncome),
+        ebitda: null,
+        basicEps: n(item.basicEPS),
+        dilutedEps: n(item.dilutedEPS),
+        researchAndDevelopment: n(item.researchDevelopment),
+      }))
+      .filter((p) => p.endDate);
+  } catch {
+    return [];
+  }
+}
+
 async function fetchIncomeStatement(
   ticker: string,
   type: "annual" | "quarterly",
 ): Promise<IncomeStatementPeriod[]> {
   const period2 = new Date();
-  const period1 = new Date(period2.getTime() - FIVE_YEARS_MS);
+  const period1 = new Date("2018-01-01");
 
   let result: Array<Record<string, unknown>> = [];
   try {
@@ -102,7 +131,7 @@ async function fetchIncomeStatement(
 
   if (!Array.isArray(result)) return [];
 
-  return result
+  const timeSeriesData = result
     .map((row) => ({
       endDate: isoDate(row.date),
       revenue: n(row.totalRevenue),
@@ -115,6 +144,18 @@ async function fetchIncomeStatement(
       dilutedEps: n(row.dilutedEPS),
       researchAndDevelopment: n(row.researchAndDevelopment),
     }))
+    .filter((p) => p.endDate);
+
+  if (type !== "annual") {
+    return timeSeriesData.sort((a, b) => a.endDate.localeCompare(b.endDate));
+  }
+
+  // Supplement annual data with quoteSummary to fill older years Yahoo may have omitted
+  const summaryData = await fetchIncomeStatementFromSummary(ticker);
+  const existingYears = new Set(timeSeriesData.map((p) => p.endDate.slice(0, 4)));
+  const olderData = summaryData.filter((p) => !existingYears.has(p.endDate.slice(0, 4)));
+
+  return [...olderData, ...timeSeriesData]
     .filter((p) => p.endDate)
     .sort((a, b) => a.endDate.localeCompare(b.endDate));
 }

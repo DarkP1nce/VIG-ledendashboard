@@ -3,6 +3,7 @@
 // Werk jaarlijks bij.
 export const TO_USD: Record<string, number> = {
   USD: 1,
+  GBP: 1.27,
   EUR: 1.05,
   CHF: 1.1,
   DKK: 0.14,

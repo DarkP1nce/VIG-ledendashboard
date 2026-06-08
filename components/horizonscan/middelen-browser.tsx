@@ -7,25 +7,12 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HorizonscanGroep } from "@/lib/horizonscan";
 import { FASE_KLEUREN } from "@/lib/horizonscan";
-import { companies } from "@/data/companies";
-import type { Company } from "@/data/companies";
-import { VIG_SPONSOR_SEARCH } from "@/lib/trials";
+import { getVigCompany } from "@/lib/vig-leden";
 import { CompanyMonogram } from "@/components/company-monogram";
 import { PanelTrigger } from "@/components/global-search/panel-trigger";
+import { domeinToSlug } from "@/lib/domein";
 
 const PAGE_SIZE = 10;
-
-// ── VIG-lid matchen op fabrikant ──────────────────────────────────────────────
-
-function getVigCompany(fabrikant: string | null): Company | null {
-  if (!fabrikant) return null;
-  const lower = fabrikant.toLowerCase();
-  for (const c of companies) {
-    const terms = (VIG_SPONSOR_SEARCH[c.shortName] ?? [c.shortName]).map((t) => t.toLowerCase());
-    if (terms.some((t) => lower.includes(t))) return c;
-  }
-  return null;
-}
 
 // ── FabrikantCell ─────────────────────────────────────────────────────────────
 
@@ -304,13 +291,13 @@ export function MiddelenBrowser({ groepen }: Props) {
         });
         if (!heeftKader) return false;
       }
-      if (vigOnly && !getVigCompany(g.fabrikant)) return false;
+      if (vigOnly && !g.fabrikanten.some((f) => getVigCompany(f))) return false;
       if (search) {
         const q = search.toLowerCase();
         if (
-          !(g.stofnaam  ?? "").toLowerCase().includes(q) &&
-          !(g.merknaam  ?? "").toLowerCase().includes(q) &&
-          !(g.fabrikant ?? "").toLowerCase().includes(q)
+          !(g.stofnaam ?? "").toLowerCase().includes(q) &&
+          !(g.merknaam ?? "").toLowerCase().includes(q) &&
+          !g.fabrikanten.some((f) => f.toLowerCase().includes(q))
         ) return false;
       }
       return true;
@@ -491,12 +478,13 @@ export function MiddelenBrowser({ groepen }: Props) {
               </tr>
             ) : (
               paged.map((groep) => {
+                const gk          = groep.merknaam ? `${groep.stofnaam.toLowerCase()}::${groep.merknaam}` : `${groep.stofnaam.toLowerCase()}::fab:${groep.fabrikant ?? ""}`;
                 const hasMultiple = groep.indicaties.length > 1;
-                const isExp       = expanded.has(groep.stofnaam);
+                const isExp       = expanded.has(gk);
                 const isNearTerm  = groep.verwachte_registratie_jaar === 2026 || groep.verwachte_registratie_jaar === 2027;
 
                 return (
-                  <Fragment key={groep.stofnaam}>
+                  <Fragment key={gk}>
                     {/* ── Hoofdrij ── */}
                     <tr className="cursor-pointer transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30">
                       {/* Expand-knop */}
@@ -504,7 +492,7 @@ export function MiddelenBrowser({ groepen }: Props) {
                         {hasMultiple ? (
                           <button
                             type="button"
-                            onClick={() => toggleExpand(groep.stofnaam)}
+                            onClick={() => toggleExpand(gk)}
                             className="inline-flex h-5 w-5 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-300"
                           >
                             <ChevronRight className={cn(
@@ -523,7 +511,11 @@ export function MiddelenBrowser({ groepen }: Props) {
                       <td className="max-w-[140px] px-4 py-3">
                         <div className="group flex items-center gap-1.5">
                           <Link
-                            href={`/horizonscan/${encodeURIComponent(groep.stofnaam)}`}
+                            href={
+                              groep.fabrikant
+                                ? `/horizonscan/${encodeURIComponent(groep.stofnaam)}/${encodeURIComponent(groep.fabrikant)}`
+                                : `/horizonscan/${encodeURIComponent(groep.stofnaam)}`
+                            }
                             className="font-medium text-vig-navy underline-offset-2 hover:underline dark:text-zinc-100"
                           >
                             {groep.stofnaam}
@@ -540,7 +532,9 @@ export function MiddelenBrowser({ groepen }: Props) {
                         {groep.merknaam ?? <span className="text-zinc-300 dark:text-zinc-700">—</span>}
                       </td>
                       <td className="max-w-[130px] truncate px-4 py-3 text-zinc-600 dark:text-zinc-400">
-                        {groep.domein ?? <span className="text-zinc-300 dark:text-zinc-700">—</span>}
+                        {groep.domein
+                          ? <Link href={`/domein/${domeinToSlug(groep.domein)}`} className="hover:underline hover:text-vig-navy">{groep.domein}</Link>
+                          : <span className="text-zinc-300 dark:text-zinc-700">—</span>}
                       </td>
                       <td className="max-w-[160px] px-4 py-3 text-zinc-600 dark:text-zinc-400">
                         <FaseChip fase={groep.registratiefase} />

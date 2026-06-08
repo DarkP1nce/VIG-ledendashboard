@@ -123,7 +123,7 @@ export function HerkomstView({
         regionData.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
       )}>
         {regionData.map((region) => (
-          <div key={region.id} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+          <div key={region.id} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
             <div className="border-b border-zinc-100 px-5 py-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-vig-navy">{region.label}</h3>

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { normaliseerMerknaam } from "./doorlooptijden-normalisatie";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -53,7 +54,8 @@ export interface HorizonscanIndicatie {
 export interface HorizonscanGroep {
   stofnaam:                   string;
   merknaam:                   string | null;
-  fabrikant:                  string | null;
+  fabrikant:                  string | null;   // primaire fabrikant (URL routing)
+  fabrikanten:                string[];        // alle fabrikanten in groep
   domein:                     string | null;
   registratiefase:            string | null;
   verwachte_registratie_jaar: number | null;
@@ -183,14 +185,19 @@ export async function getHorizonscanPageData(): Promise<HorizonscanPageData> {
     .sort((a, b) => b.total - a.total)
     .map(({ rij }) => rij) as DomeinSluisRij[];
 
-  // ── Groepeer rijen op stofnaam ──
+  // ── Groepeer op stofnaam + merknaam; fallback op fabrikant bij null merknaam ──
   const groepenMap = new Map<string, HorizonscanGroep>();
   for (const row of rows) {
-    if (!groepenMap.has(row.stofnaam)) {
-      groepenMap.set(row.stofnaam, {
+    const normMerk = normaliseerMerknaam(row.merknaam);
+    const key = normMerk
+      ? `${row.stofnaam.toLowerCase()}::${normMerk}`
+      : `${row.stofnaam.toLowerCase()}::fab:${row.fabrikant ?? ""}`;
+    if (!groepenMap.has(key)) {
+      groepenMap.set(key, {
         stofnaam:                   row.stofnaam,
-        merknaam:                   row.merknaam,
+        merknaam:                   normMerk,
         fabrikant:                  row.fabrikant,
+        fabrikanten:                [],
         domein:                     row.domein,
         registratiefase:            row.registratiefase,
         verwachte_registratie_jaar: row.verwachte_registratie_jaar,
@@ -201,7 +208,11 @@ export async function getHorizonscanPageData(): Promise<HorizonscanPageData> {
         indicaties:                 [],
       });
     }
-    groepenMap.get(row.stofnaam)!.indicaties.push({
+    const g = groepenMap.get(key)!;
+    if (row.fabrikant && !g.fabrikanten.includes(row.fabrikant)) {
+      g.fabrikanten.push(row.fabrikant);
+    }
+    g.indicaties.push({
       uitgebreide_indicatie: row.uitgebreide_indicatie,
       reden_van_opname:      row.reden_van_opname,
       bekostigingskader:     row.bekostigingskader,
@@ -218,8 +229,11 @@ export async function getHorizonscanPageData(): Promise<HorizonscanPageData> {
 
 // ── Enkelvoudige stofnaam ophalen voor detailpagina ───────────────────────────
 
-export async function getHorizonscanGroep(stofnaam: string): Promise<HorizonscanGroep | null> {
-  const { data, error } = await supabase
+export async function getHorizonscanGroep(
+  stofnaam: string,
+  fabrikant?: string,
+): Promise<HorizonscanGroep | null> {
+  let req = supabase
     .from("horizonscan_middelen")
     .select(
       "stofnaam, merknaam, fabrikant, domein, registratiefase, verwachte_registratie_jaar, " +
@@ -227,6 +241,10 @@ export async function getHorizonscanGroep(stofnaam: string): Promise<Horizonscan
       "uitgebreide_indicatie, reden_van_opname, totale_kosten_str, patientvolume_str, patientvolume_max"
     )
     .ilike("stofnaam", stofnaam);
+
+  if (fabrikant) req = req.ilike("fabrikant", fabrikant);
+
+  const { data, error } = await req;
 
   if (error || !data || data.length === 0) return null;
 
@@ -237,6 +255,7 @@ export async function getHorizonscanGroep(stofnaam: string): Promise<Horizonscan
     stofnaam:                   first.stofnaam,
     merknaam:                   first.merknaam,
     fabrikant:                  first.fabrikant,
+    fabrikanten:                [...new Set(rows.map((r) => r.fabrikant).filter(Boolean) as string[])],
     domein:                     first.domein,
     registratiefase:            first.registratiefase,
     verwachte_registratie_jaar: first.verwachte_registratie_jaar,

@@ -4,6 +4,7 @@ import {
   getKoppeling,
   zoekStudiesVoorStof,
   getVergoedingsData,
+  getDoorlooptijdenStats,
 } from "@/lib/stofnaam-koppeling";
 
 export async function GET(
@@ -17,9 +18,12 @@ export async function GET(
     getKoppeling(stofnaam),
   ]);
 
-  const [studies, vergoeding] = await Promise.all([
+  const domein = groep?.domein ?? koppeling?.domein;
+
+  const [studies, vergoeding, doorlooptijdenStats] = await Promise.all([
     zoekStudiesVoorStof(stofnaam, koppeling),
     getVergoedingsData(stofnaam),
+    domein ? getDoorlooptijdenStats(domein) : Promise.resolve(null),
   ]);
 
   return NextResponse.json({
@@ -27,5 +31,6 @@ export async function GET(
     koppeling,
     studies: studies.slice(0, 5),
     vergoeding,
+    doorlooptijdenStats,
   });
 }

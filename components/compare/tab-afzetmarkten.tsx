@@ -28,6 +28,26 @@ const RegioWorldMap = dynamic(
 
 const SEGMENT_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
 
+// Maps all region-name variants used in segments.ts → the 6 canonical GEO_REGIONS keys below.
+// China is folded into Asia-Pacific (excl. Japan) because GEO_REGIONS has no separate China bucket.
+const REGION_CANONICAL: Partial<Record<Region, string>> = {
+  "North America":              "North America",
+  "Americas":                   "North America",
+  "Europe":                     "Europe",
+  "Europa (incl. Canada)":      "Europe",
+  "EMEA":                       "Europe",
+  "Japan":                      "Japan",
+  "Asia-Pacific (excl. Japan)": "Asia-Pacific (excl. Japan)",
+  "Asia-Pacific (incl. Japan)": "Asia-Pacific (excl. Japan)",
+  "Asia-Pacific & Africa":      "Asia-Pacific (excl. Japan)",
+  "East Asia & Global South":   "Asia-Pacific (excl. Japan)",
+  "China":                      "Asia-Pacific (excl. Japan)",
+  "Latin America":              "Latin America",
+  "Rest of World":              "Rest of World",
+  "Overige regio's":            "Rest of World",
+  "Royalties (Sanofi)":         "Rest of World",
+};
+
 const GEO_REGIONS: { key: Region; label: string; color: string }[] = [
   { key: "North America",              label: "Noord-Amerika",      color: VIG_GEO_HEX["North America"] },
   { key: "Europe",                     label: "Europa",             color: VIG_GEO_HEX["Europe"] },
@@ -79,12 +99,15 @@ export function RegioComparisonView({
 
       for (const c of companies) {
         const yearData = segmentsByTicker[c.ticker]?.find((s) => s.fiscalYear === selectedYear);
-        const share = yearData?.geographicSegments.find((g) => g.region === region.key)?.revenueShare;
-        if (share == null) continue;
+        if (!yearData) continue;
+        const shareSum = yearData.geographicSegments
+          .filter((g) => (REGION_CANONICAL[g.region] ?? g.region) === region.key)
+          .reduce((s, g) => s + g.revenueShare, 0);
+        if (shareSum === 0) continue;
         coverageCount++;
-        totalShares += share;
+        totalShares += shareSum;
         const rev = revenueUsdByTicker[c.ticker];
-        if (rev != null) combinedUsd += rev * share / 100;
+        if (rev != null) combinedUsd += rev * shareSum / 100;
       }
 
       return {
@@ -125,9 +148,12 @@ export function RegioComparisonView({
         let usd = 0;
         for (const c of companies) {
           const yearSeg = segmentsByTicker[c.ticker]?.find((s) => s.fiscalYear === year);
-          const share = yearSeg?.geographicSegments.find((g) => g.region === region.key)?.revenueShare;
+          if (!yearSeg) continue;
+          const shareSum = yearSeg.geographicSegments
+            .filter((g) => (REGION_CANONICAL[g.region] ?? g.region) === region.key)
+            .reduce((s, g) => s + g.revenueShare, 0);
           const rev = revenueUsdByTicker[c.ticker];
-          if (share != null && rev != null) usd += (rev * share) / 100;
+          if (shareSum > 0 && rev != null) usd += (rev * shareSum) / 100;
         }
         usdByRegion[region.key] = usd;
         totalUsd += usd;
@@ -181,7 +207,7 @@ export function RegioComparisonView({
   return (
     <div className="mt-6 space-y-4">
       {/* Stacked overview bar */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-card">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         <div className="mb-3 flex items-center justify-between gap-4">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
             Omzetaandeel per geografische markt (gewogen, gecombineerd)
@@ -229,13 +255,13 @@ export function RegioComparisonView({
 
       {/* Trend chart */}
       {trendData.length >= 2 && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
           <RegioTrendChart data={trendData} regions={GEO_REGIONS} />
         </div>
       )}
 
       {/* Detail: tabel of kaart */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none">
         {/* Switcher header */}
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">

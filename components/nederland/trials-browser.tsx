@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ExternalLink, Search, X, ChevronLeft, ChevronRight,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { companies } from "@/data/companies";
 import type { Company } from "@/data/companies";
 import { VIG_SPONSOR_SEARCH } from "@/lib/trials";
+import { getVigCompany } from "@/lib/vig-leden";
 
 // ── Badge-kleuren ──────────────────────────────────────────────────────────────
 const INDICATIE_CHIP: Record<string, { bg: string; text: string }> = {
@@ -68,17 +70,6 @@ function formatInstellingenCell(raw: string): string {
   const known = parseInstellingen(raw);
   if (!known.length) return "";
   return known.length === 1 ? known[0] : `${known[0]} +${known.length - 1}`;
-}
-
-// ── VIG-lid matchen ────────────────────────────────────────────────────────────
-function getVigCompany(sponsor: string): Company | null {
-  if (!sponsor) return null;
-  const lower = sponsor.toLowerCase();
-  for (const c of companies) {
-    const terms = (VIG_SPONSOR_SEARCH[c.shortName] ?? [c.shortName]).map((t) => t.toLowerCase());
-    if (terms.some((t) => lower.includes(t))) return c;
-  }
-  return null;
 }
 
 // ── VigLogoSmall ──────────────────────────────────────────────────────────────
@@ -392,8 +383,23 @@ interface Props {
 export function TrialsBrowser({
   initialStatussen, initialSponsorTypes, initialFasen, initialZiekenhuizen,
 }: Props) {
-  const [search, setSearch]           = useState("");
-  const [debouncedSearch, setDeb]     = useState("");
+  const searchParams                   = useSearchParams();
+  const initialQ                       = searchParams.get("q") ?? "";
+  const [search, setSearch]           = useState(() => initialQ);
+  const [debouncedSearch, setDeb]     = useState(() => initialQ);
+  const selfRef                        = useRef<HTMLDivElement>(null);
+
+  // Scroll to table when navigated with a pre-filled query
+  useEffect(() => {
+    if (!initialQ || !selfRef.current) return;
+    const el = selfRef.current;
+    const timer = setTimeout(() => {
+      const top = el.getBoundingClientRect().top + window.scrollY - 90;
+      window.scrollTo({ top, behavior: "smooth" });
+    }, 150);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [indicatie, setIndicatie]     = useState("Alle");
   const [status, setStatus]           = useState("Alle");
   const [sponsorType, setSponsor]     = useState("Alle");
@@ -506,7 +512,7 @@ export function TrialsBrowser({
 
   return (
     <>
-      <div className="mt-6 rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none dark:border-zinc-800/60 dark:bg-zinc-900/60">
+      <div ref={selfRef} className="mt-6 rounded-2xl border border-zinc-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0 motion-reduce:transition-none dark:border-zinc-800/60 dark:bg-zinc-900/60">
 
         {/* ── Zoekbalk + knoppen ─────────────────────────────────────────── */}
         <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">

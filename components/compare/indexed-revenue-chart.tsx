@@ -19,6 +19,7 @@ export interface CompanyAnnualPoint {
   netIncome?: number | null;
   grossProfit?: number | null;
   operatingIncome?: number | null;
+  researchAndDevelopment?: number | null;
 }
 
 export interface CompanyAnnualData {
